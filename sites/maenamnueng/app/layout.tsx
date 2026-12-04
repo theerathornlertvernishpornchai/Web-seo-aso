@@ -3,6 +3,7 @@ import { Noto_Sans_Thai } from "next/font/google";
 import { Suspense } from "react";
 import { HeaderFallback, SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { ScrollTop } from "@/components/scroll-top";
 import { SiteLoader } from "@/components/site-loader";
 import { JsonLd } from "@/components/editorial";
 import { absoluteUrl, site } from "@/lib/site";
@@ -103,6 +104,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <SiteFooter />
+        <ScrollTop />
       </body>
     </html>
   );

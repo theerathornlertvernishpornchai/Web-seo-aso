@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { BrandMark } from "@/components/brand-mark";
+import { scrollToTop } from "@/components/scroll-top";
 import { nav } from "@/lib/site";
 
 function isActive(pathname: string, href: string) {
@@ -92,7 +93,16 @@ export function SiteHeader() {
         </p>
       </div>
       <div className="mx-auto flex max-w-[1120px] items-center gap-4 px-5 py-1.5 sm:px-8">
-        <Link href="/" className="site-logo" aria-label="แม่น้ำหนึ่ง หน้าแรก">
+        <Link
+          href="/"
+          className="site-logo"
+          aria-label="แม่น้ำหนึ่ง หน้าแรก"
+          onClick={(event) => {
+            if (pathname !== "/") return;
+            event.preventDefault();
+            scrollToTop();
+          }}
+        >
           <BrandMark />
         </Link>
 
