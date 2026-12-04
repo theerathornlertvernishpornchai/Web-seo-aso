@@ -37,7 +37,7 @@ export default async function ArticlePage({
   if (!article) notFound();
 
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="pb-12 sm:pb-16">
       <JsonLd
         data={{
           "@context": "https://schema.org",

@@ -77,7 +77,7 @@ export default function SearchPage({
   searchParams: Promise<{ q?: string | string[] }>;
 }) {
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="pb-12 sm:pb-16">
       <Breadcrumbs items={[{ href: "/", label: "หน้าแรก" }, { label: "ค้นหา" }]} />
       <div className="mt-8">
         <PageIntro

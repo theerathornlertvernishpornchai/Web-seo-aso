@@ -43,7 +43,7 @@ const sections = [
 
 export default function PolicyPage() {
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="pb-12 sm:pb-16">
       <Breadcrumbs items={[{ href: "/", label: "หน้าแรก" }, { label: "นโยบาย" }]} />
       <div className="mt-8">
         <PageIntro

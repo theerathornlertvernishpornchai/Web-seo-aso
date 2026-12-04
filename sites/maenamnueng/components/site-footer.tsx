@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandMark } from "@/components/brand-mark";
 import { nav, site } from "@/lib/site";
 
 export function SiteFooter() {
@@ -6,9 +7,7 @@ export function SiteFooter() {
     <footer className="mt-auto bg-charcoal text-ivory">
       <div className="mx-auto grid max-w-[1120px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="text-xs tracking-[0.18em] text-gold">คลังข้อมูลสาธารณะ</p>
-          <p className="mt-3 text-3xl font-semibold">{site.name}</p>
-          <p className="mt-4 max-w-sm text-sm leading-7 text-ivory/75">{site.tagline}</p>
+          <BrandMark tone="dark" size="lg" />
           <p className="mt-4 max-w-md text-sm leading-7 text-ivory/75">
             ผลรางวัลที่ใช้ยืนยันตัวเลขคือประกาศของ{site.gloName} แนวทางเลขเป็นบันทึกสิ่งที่เผยแพร่แล้ว
             พร้อมแหล่งอ้างอิง

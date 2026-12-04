@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { nav, site } from "@/lib/site";
+import { BrandMark } from "@/components/brand-mark";
+import { nav } from "@/lib/site";
 
 function isActive(pathname: string, href: string) {
   if (href === "/") return pathname === "/";
@@ -90,20 +91,9 @@ export function SiteHeader() {
           คลังข้อมูลที่ตรวจแหล่งที่มาได้ · ผลรางวัลยึดประกาศทางการ · ไม่รับแทงและไม่การันตีผล
         </p>
       </div>
-      <div className="mx-auto flex max-w-[1120px] items-center gap-4 px-5 py-2.5 sm:px-8">
-        <Link href="/" className="site-logo">
-          <svg className="site-logo-mark" viewBox="0 0 20 20" aria-hidden="true">
-            <path
-              fill="none"
-              stroke="#c9a46c"
-              strokeWidth="1.35"
-              d="M10 1.6 18.4 10 10 18.4 1.6 10Z"
-            />
-            <path fill="#790c26" d="M10 6.4 12.15 10 10 13.6 7.85 10Z" />
-          </svg>
-          <span className="site-logo-word" data-name={site.name}>
-            <span>{site.name}</span>
-          </span>
+      <div className="mx-auto flex max-w-[1120px] items-center gap-4 px-5 py-1.5 sm:px-8">
+        <Link href="/" className="site-logo" aria-label="แม่น้ำหนึ่ง หน้าแรก">
+          <BrandMark />
         </Link>
 
         <nav aria-label="หลัก" className="ml-auto hidden items-center gap-x-4 xl:flex">
@@ -160,7 +150,7 @@ export function HeaderFallback() {
   return (
     <div className="border-b border-gold/40 bg-ivory">
       <div className="h-9 bg-burgundy" />
-      <div className="mx-auto h-[68px] max-w-[1120px]" />
+      <div className="mx-auto h-[76px] max-w-[1120px]" />
     </div>
   );
 }

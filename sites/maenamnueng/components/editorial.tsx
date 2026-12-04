@@ -6,23 +6,23 @@ export function Breadcrumbs({
   items: { href?: string; label: string }[];
 }) {
   return (
-    <nav aria-label="เส้นทางนำทาง" className="text-sm text-charcoal/70">
-      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+    <nav aria-label="เส้นทางนำทาง" className="crumb-bar">
+      <ol className="mx-auto flex w-full max-w-[1120px] flex-wrap items-center gap-x-1.5 gap-y-0.5 px-5 py-1 text-xs leading-4 sm:px-8">
         {items.map((item, index) => {
           const last = index === items.length - 1;
           return (
             <li key={`${item.label}-${index}`} className="flex items-center gap-2">
               {index > 0 ? (
-                <span aria-hidden className="text-gold">
+                <span aria-hidden className="text-[0.7rem] text-gold">
                   /
                 </span>
               ) : null}
               {item.href && !last ? (
-                <Link href={item.href} className="hover:text-ruby">
+                <Link href={item.href} className="text-burgundy/75 hover:text-ruby">
                   {item.label}
                 </Link>
               ) : (
-                <span className={last ? "text-charcoal" : undefined}>{item.label}</span>
+                <span className={last ? "font-medium text-burgundy" : "text-burgundy/75"}>{item.label}</span>
               )}
             </li>
           );

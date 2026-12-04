@@ -15,7 +15,7 @@ export default function ArchivePage() {
   const years = [...new Set(draws.map((draw) => draw.id.slice(0, 4)))];
 
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="pb-12 sm:pb-16">
       <Breadcrumbs items={[{ href: "/", label: "หน้าแรก" }, { label: "ย้อนหลัง" }]} />
       <div className="mt-8">
         <PageIntro

@@ -28,13 +28,13 @@ export default function HomePage() {
       <section className="hero-stage">
         <div className="hero-orb hero-orb-a" aria-hidden />
         <div className="hero-orb hero-orb-b" aria-hidden />
-        <Container className="relative grid items-center gap-12 py-14 lg:grid-cols-12 lg:py-20">
+        <Container className="relative grid items-center gap-12 pt-8 pb-14 lg:grid-cols-12 lg:pt-10 lg:pb-16">
           <div className="order-2 lg:order-1 lg:col-span-7">
-            <p className="hero-kicker rise-in">คลังข่าวที่ตรวจแหล่งได้</p>
+            <p className="hero-kicker rise-in">{site.nameEn.toUpperCase()}</p>
             <h1 className="hero-title">{site.name}</h1>
-            <div className="gold-rule" aria-hidden />
+            <div className="hero-fade-rule" aria-hidden />
             <p className="rise-in delay-1 mt-6 max-w-xl text-lg leading-8 text-ivory/90 sm:text-xl">
-              {site.tagline} แยกข่าว ความเคลื่อนไหว และตัวเลขให้อ่านในหน้าที่ตรวจย้อนได้
+              แยกข่าว ความเคลื่อนไหว และตัวเลขให้อ่านในหน้าที่ตรวจย้อนได้
             </p>
             <p className="rise-in delay-2 mt-4 max-w-xl text-base leading-8 text-ivory/75">{profile.summary}</p>
             <div className="rise-in delay-3 mt-8 flex flex-col gap-3 sm:flex-row">
@@ -64,29 +64,20 @@ export default function HomePage() {
           </div>
           <div className="order-1 lg:order-2 lg:col-span-5">
             <figure className="portrait-wrap relative mx-auto max-w-md">
-              <span className="corner corner-tl" aria-hidden />
-              <span className="corner corner-br" aria-hidden />
-              <span className="portrait-ring" aria-hidden />
-              <Image
-                src={site.portrait}
-                alt={site.portraitAlt}
-                width={719}
-                height={798}
-                priority
-                sizes="(min-width: 1024px) 380px, 100vw"
-                className="relative h-auto w-full object-cover"
-              />
-              <figcaption className="relative mt-4 text-sm text-ivory/80">
-                {latest ? (
-                  <>
-                    <span className="text-gold">งวดล่าสุดในคลัง</span>
-                    <span className="mx-2 text-ivory/40">·</span>
-                    {latest.label}
-                  </>
-                ) : (
-                  "ภาพบุคคลสำหรับหน้าแรก"
-                )}
-              </figcaption>
+              <div className="portrait-frame">
+                <span className="portrait-ring" aria-hidden />
+                <span className="corner corner-tl" aria-hidden />
+                <span className="corner corner-br" aria-hidden />
+                <Image
+                  src={site.portrait}
+                  alt={site.portraitAlt}
+                  width={719}
+                  height={798}
+                  priority
+                  sizes="(min-width: 1024px) 380px, 100vw"
+                  className="relative z-[1] h-auto w-full object-cover"
+                />
+              </div>
             </figure>
           </div>
         </Container>
@@ -96,11 +87,12 @@ export default function HomePage() {
         </svg>
       </section>
 
-      <Container className="py-6">
-        <AdSlot slot="home-leaderboard" />
-      </Container>
+      <section className="border-b border-gold/30 bg-white">
+        <Container className="py-6">
+          <AdSlot slot="home-leaderboard" />
+        </Container>
 
-      <Container className="grid gap-12 py-8 lg:grid-cols-12">
+        <Container className="grid gap-12 py-10 lg:grid-cols-12">
         <section className="lg:col-span-7">
           <div className="flex items-end justify-between gap-4 pb-3">
             <h2 className="text-2xl font-semibold text-burgundy">ข่าวสารล่าสุด</h2>
@@ -182,8 +174,9 @@ export default function HomePage() {
           </div>
         </aside>
       </Container>
+      </section>
 
-      <section className="border-y border-gold/40 bg-white">
+      <section className="border-b border-gold/30 bg-ivory">
         <Container className="py-12">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -207,6 +200,7 @@ export default function HomePage() {
         </Container>
       </section>
 
+      <section className="border-b border-gold/30 bg-white">
       <Container className="py-14">
         <div className="flex items-end justify-between gap-4">
           <h2 className="text-2xl font-semibold text-burgundy">ย้อนหลังแยกตามงวด</h2>
@@ -230,8 +224,9 @@ export default function HomePage() {
           ))}
         </ul>
       </Container>
+      </section>
 
-      <section className="border-y border-gold/40 bg-white">
+      <section className="border-b border-gold/30 bg-ivory">
         <Container className="grid gap-8 py-14 lg:grid-cols-2">
           <div>
             <h2 className="text-2xl font-semibold text-burgundy">บทความ</h2>

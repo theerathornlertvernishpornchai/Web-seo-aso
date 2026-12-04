@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BrandMark } from "@/components/brand-mark";
 
 export function SiteLoader() {
   const [phase, setPhase] = useState<"in" | "out" | "off">("in");
@@ -40,8 +41,8 @@ export function SiteLoader() {
         <path d="M-40 78 C 70 118, 160 38, 260 78 S 420 132, 540 74 700 40, 780 88" opacity="0.45" />
       </svg>
       <div className="loader-mark">
-        <strong>แม่น้ำหนึ่ง</strong>
-        <span>กำลังเปิดคลังข่าว แนวทางเลข และผลสลาก</span>
+        <BrandMark tone="dark" size="lg" align="center" />
+        <p className="loader-status">กำลังเปิดคลังข่าว แนวทางเลข และผลสลาก</p>
         <div className="loader-bar" aria-hidden>
           <i />
         </div>

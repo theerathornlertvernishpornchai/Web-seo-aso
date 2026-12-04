@@ -14,7 +14,7 @@ export const metadata = pageMetadata({
 
 export default function ArticlesPage() {
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="pb-12 sm:pb-16">
       <Breadcrumbs items={[{ href: "/", label: "หน้าแรก" }, { label: "บทความ" }]} />
       <div className="mt-8">
         <PageIntro

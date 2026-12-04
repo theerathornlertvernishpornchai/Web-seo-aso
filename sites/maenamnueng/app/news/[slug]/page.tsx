@@ -39,7 +39,7 @@ export default async function NewsDetailPage({
   const draw = item.drawId ? getDraw(item.drawId) : undefined;
 
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="pb-12 sm:pb-16">
       <JsonLd
         data={{
           "@context": "https://schema.org",

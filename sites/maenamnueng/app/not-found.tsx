@@ -3,7 +3,7 @@ import { Container } from "@/components/ui";
 
 export default function NotFound() {
   return (
-    <Container className="py-20">
+    <Container className="pt-6 pb-16">
       <p className="text-xs tracking-[0.22em] text-gold uppercase">404</p>
       <h1 className="mt-3 text-4xl font-semibold text-burgundy">ไม่พบหน้านี้</h1>
       <p className="mt-4 max-w-lg leading-8 text-charcoal/75">

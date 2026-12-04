@@ -44,7 +44,7 @@ export default async function DrawPage({
   const stories = getStoriesForDraw(draw.id);
 
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="pb-12 sm:pb-16">
       <Breadcrumbs
         items={[
           { href: "/", label: "หน้าแรก" },

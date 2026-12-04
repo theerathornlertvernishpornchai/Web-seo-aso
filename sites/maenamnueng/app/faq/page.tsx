@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 
 export default function FaqPage() {
   return (
-    <Container className="py-10 sm:py-14">
+    <Container className="pb-12 sm:pb-16">
       <JsonLd
         data={{
           "@context": "https://schema.org",
