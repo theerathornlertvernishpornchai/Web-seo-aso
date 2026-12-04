@@ -1,0 +1,72 @@
+import Link from "next/link";
+
+export function Breadcrumbs({
+  items,
+}: {
+  items: { href?: string; label: string }[];
+}) {
+  return (
+    <nav aria-label="เส้นทางนำทาง" className="text-sm text-charcoal/70">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        {items.map((item, index) => {
+          const last = index === items.length - 1;
+          return (
+            <li key={`${item.label}-${index}`} className="flex items-center gap-2">
+              {index > 0 ? (
+                <span aria-hidden className="text-gold">
+                  /
+                </span>
+              ) : null}
+              {item.href && !last ? (
+                <Link href={item.href} className="hover:text-ruby">
+                  {item.label}
+                </Link>
+              ) : (
+                <span className={last ? "text-charcoal" : undefined}>{item.label}</span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+export function PageIntro({
+  eyebrow,
+  title,
+  lede,
+}: {
+  eyebrow: string;
+  title: string;
+  lede: string;
+}) {
+  return (
+    <header className="page-intro max-w-3xl">
+      <p className="text-xs font-medium tracking-[0.14em] text-gold">
+        {eyebrow}
+      </p>
+      <h1 className="mt-3 text-4xl leading-tight font-semibold tracking-tight text-burgundy sm:text-5xl">
+        {title}
+      </h1>
+      <p className="mt-5 text-lg leading-8 text-charcoal/80">{lede}</p>
+    </header>
+  );
+}
+
+export function SampleNotice({ text }: { text: string }) {
+  return (
+    <p className="border border-gold/70 bg-gold/15 px-4 py-3 text-sm leading-7 text-burgundy">
+      {text}
+    </p>
+  );
+}
+
+export function JsonLd({ data }: { data: Record<string, unknown> }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+    />
+  );
+}
