@@ -6,12 +6,20 @@ export type Source = {
   note: string;
 };
 
+export type ThreeDigitPrize = {
+  straight: string;
+  shuffle: string[];
+  pair: string;
+  special?: string;
+};
+
 export type Prizes = {
   first: string;
   adjacent: [string, string];
   front3: [string, string];
   back3: [string, string];
   back2: string;
+  n3?: ThreeDigitPrize;
 };
 
 export type Draw = {
@@ -90,11 +98,17 @@ export const draws: Draw[] = [
     label: "1 ธันวาคม 2569",
     status: "announced",
     prizes: {
-      first: "190256",
-      adjacent: ["190255", "190257"],
-      front3: ["190", "256"],
-      back3: ["019", "901"],
-      back2: "19",
+      first: "272375",
+      adjacent: ["272374", "272376"],
+      front3: ["276", "866"],
+      back3: ["417", "792"],
+      back2: "83",
+      n3: {
+        straight: "375",
+        shuffle: ["357", "537", "573", "735", "753"],
+        pair: "83",
+        special: "37500000177",
+      },
     },
   },
   {
@@ -108,6 +122,11 @@ export const draws: Draw[] = [
       front3: ["314", "628"],
       back3: ["705", "441"],
       back2: "73",
+      n3: {
+        straight: "917",
+        shuffle: ["197", "791", "971", "179", "719"],
+        pair: "73",
+      },
     },
   },
   {
@@ -121,6 +140,11 @@ export const draws: Draw[] = [
       front3: ["127", "884"],
       back3: ["256", "093"],
       back2: "42",
+      n3: {
+        straight: "384",
+        shuffle: ["348", "834", "843", "438", "483"],
+        pair: "42",
+      },
     },
   },
 ];

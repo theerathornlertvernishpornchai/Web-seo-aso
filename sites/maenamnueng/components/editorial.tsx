@@ -46,8 +46,8 @@ export function PageIntro({
       <p className="text-xs font-medium tracking-[0.14em] text-gold">
         {eyebrow}
       </p>
-      <h1 className="mt-3 text-4xl leading-tight font-semibold tracking-tight text-burgundy sm:text-5xl">
-        {title}
+      <h1 className="ink-sheen mt-3 text-4xl leading-tight font-semibold sm:text-5xl" data-name={title}>
+        <span>{title}</span>
       </h1>
       <p className="mt-5 text-lg leading-8 text-charcoal/80">{lede}</p>
     </header>
