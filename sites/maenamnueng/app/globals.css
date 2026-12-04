@@ -249,6 +249,43 @@ a {
   animation: drift 20s linear infinite reverse;
 }
 
+.site-logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.site-logo-mark {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: none;
+}
+
+.site-logo-word {
+  display: inline-grid;
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.site-logo-word span,
+.site-logo-word::after {
+  grid-area: 1 / 1;
+}
+
+.site-logo-word span {
+  color: #7a1830;
+}
+
+.site-logo-word::after {
+  content: attr(data-name);
+  background-image: linear-gradient(102deg, #440916 0%, #9a2342 46%, #c9a46c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .hero-kicker {
   color: var(--gold-bright);
   font-size: 0.75rem;
@@ -257,17 +294,13 @@ a {
 }
 
 .hero-title {
-  margin-top: 0.7rem;
+  margin-top: 0.35rem;
   font-size: clamp(3.4rem, 8vw, 6.4rem);
   font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  background: linear-gradient(120deg, #fff8f2 10%, #e7cb96 42%, #fff8f2 70%);
-  background-size: 180% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: sheen 7s ease-in-out infinite, rise 0.8s ease both;
+  line-height: 1.45;
+  color: #fff8f2;
+  text-shadow: 0 10px 28px rgba(201, 164, 108, 0.28);
+  animation: rise 0.8s ease both;
 }
 
 .gold-rule {
@@ -504,8 +537,4 @@ a {
     transition: none !important;
   }
 
-  .hero-title {
-    color: var(--ivory);
-    background: none;
-  }
 }
