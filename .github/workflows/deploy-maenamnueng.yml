@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - "sites/maenamnueng/**"
+      - "sites/next-preset.mjs"
       - ".github/workflows/deploy-maenamnueng.yml"
   workflow_dispatch:
 
