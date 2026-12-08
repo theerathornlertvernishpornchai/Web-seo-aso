@@ -1,0 +1,60 @@
+:root {
+  --ink: #f4f7fb;
+  --navy: #10243f;
+  --navy-deep: #0b1a2e;
+  --gold: #e2b656;
+  --gold-deep: #a97820;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top right, rgba(226, 182, 86, 0.18), transparent 28%),
+    linear-gradient(160deg, var(--navy) 0%, var(--navy-deep) 70%);
+  font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+.banner {
+  padding: 4.5rem 1.5rem 3rem;
+}
+
+.banner-inner {
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+.kicker {
+  margin: 0;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-size: 0.78rem;
+}
+
+h1 {
+  margin: 0.6rem 0 0;
+  font-size: clamp(2.6rem, 7vw, 4.6rem);
+  line-height: 1.15;
+}
+
+.rule {
+  width: 7rem;
+  height: 3px;
+  margin: 1.1rem 0 0;
+  border: 0;
+  background: linear-gradient(90deg, var(--gold), var(--gold-deep));
+}
+
+.lede {
+  max-width: 36rem;
+  margin: 1.25rem 0 0;
+  color: rgba(244, 247, 251, 0.82);
+  font-size: 1.05rem;
+  line-height: 1.8;
+}
