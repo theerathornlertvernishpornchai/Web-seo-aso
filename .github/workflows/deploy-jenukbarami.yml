@@ -1,0 +1,114 @@
+# Auto deploy ไซต์ เจ๊นุ๊กบารมีมหาเฮง เมื่อ push เข้า main (แก้ใต้ sites/jenukbarami/)
+#
+# Secrets:
+#   NEWS_INTAKE_BASE_URL
+#   NEWS_INTAKE_API_KEY
+#   JENUKBARAMI_SITE_ID
+
+name: Deploy jenukbarami
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "sites/jenukbarami/**"
+      - "sites/next-preset.mjs"
+      - ".github/workflows/deploy-jenukbarami.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-jenukbarami
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sites/jenukbarami
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: sites/jenukbarami/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build standalone
+        run: npm run build
+
+      - name: Pack zip (server.js at root)
+        run: |
+          set -euo pipefail
+          test -f .next/standalone/server.js
+          mkdir -p .next/standalone/.next
+          rm -rf .next/standalone/.next/static
+          cp -a .next/static .next/standalone/.next/static
+          if [ -d public ]; then
+            rm -rf .next/standalone/public
+            cp -a public .next/standalone/public
+          fi
+          cd .next/standalone
+          zip -r -q "$GITHUB_WORKSPACE/jenukbarami-standalone.zip" .
+          ls -lh "$GITHUB_WORKSPACE/jenukbarami-standalone.zip"
+
+      - name: Upload to News Intake Server Deploy
+        id: upload
+        env:
+          BASE_URL: ${{ secrets.NEWS_INTAKE_BASE_URL }}
+          API_KEY: ${{ secrets.NEWS_INTAKE_API_KEY }}
+          SITE_ID: ${{ secrets.JENUKBARAMI_SITE_ID }}
+        run: |
+          set -euo pipefail
+          : "${BASE_URL:?missing NEWS_INTAKE_BASE_URL secret}"
+          : "${API_KEY:?missing NEWS_INTAKE_API_KEY secret}"
+          : "${SITE_ID:?missing JENUKBARAMI_SITE_ID secret}"
+          BASE_URL="${BASE_URL%/}"
+          ZIP="$GITHUB_WORKSPACE/jenukbarami-standalone.zip"
+          RESP="$GITHUB_WORKSPACE/deploy-response.json"
+          CODE=$(curl -sS -o "$RESP" -w "%{http_code}" \
+            -X POST \
+            -H "X-API-Key: ${API_KEY}" \
+            -H "Content-Type: application/zip" \
+            --data-binary "@${ZIP}" \
+            "${BASE_URL}/v1/admin/deploy/sites/${SITE_ID}/deployments")
+          echo "HTTP ${CODE}"
+          cat "$RESP"
+          echo
+          test "$CODE" = "202"
+          DEPLOY_ID=$(node -pe "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).deployment_id" "$RESP")
+          test -n "$DEPLOY_ID"
+          echo "deployment_id=${DEPLOY_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Wait until deploy finishes
+        env:
+          BASE_URL: ${{ secrets.NEWS_INTAKE_BASE_URL }}
+          API_KEY: ${{ secrets.NEWS_INTAKE_API_KEY }}
+          DEPLOY_ID: ${{ steps.upload.outputs.deployment_id }}
+        run: |
+          set -euo pipefail
+          BASE_URL="${BASE_URL%/}"
+          : "${DEPLOY_ID:?missing deployment_id}"
+          for i in $(seq 1 60); do
+            BODY=$(curl -sS -H "X-API-Key: ${API_KEY}" "${BASE_URL}/v1/admin/deploy/deployments/${DEPLOY_ID}")
+            STATE=$(node -pe "JSON.parse(process.argv[1]).status" "$BODY")
+            RELEASE=$(node -pe "JSON.parse(process.argv[1]).release" "$BODY")
+            echo "[$i] status=${STATE} release=${RELEASE}"
+            if [ "$STATE" = "succeeded" ]; then
+              echo "deploy succeeded"
+              exit 0
+            fi
+            if [ "$STATE" = "failed" ]; then
+              echo "$BODY"
+              exit 1
+            fi
+            sleep 5
+          done
+          echo "timeout waiting for deploy"
+          exit 1
