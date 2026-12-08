@@ -56,13 +56,10 @@ let listCache: { stories: FeedStory[]; checkedAt: number } | null = null;
 function readKey() {
   const fromEnv = process.env.NEWS_FEED_API_KEY?.trim();
   if (fromEnv) return fromEnv;
-  const candidates = [
-    path.join(process.cwd(), "news-feed.key"),
-    path.join(process.cwd(), "..", "news-feed.key"),
-  ];
-  for (const file of candidates) {
+  const bases = [process.cwd(), path.dirname(process.argv[1] || ""), path.join(process.cwd(), "..")];
+  for (const base of bases) {
     try {
-      const text = fs.readFileSync(file, "utf8").trim();
+      const text = fs.readFileSync(path.join(base, "news-feed.key"), "utf8").trim();
       if (text) return text;
     } catch {
       /* key file is written only into the deploy bundle */
@@ -138,20 +135,24 @@ export async function getFeedStories(): Promise<FeedStory[]> {
   const apiKey = readKey();
   if (!apiKey) return listCache?.stories ?? [];
 
-  const collected: FeedStory[] = [];
-  let cursor: string | null = null;
-  const seen = new Set<string>();
+  try {
+    const collected: FeedStory[] = [];
+    let cursor: string | null = null;
+    const seen = new Set<string>();
 
-  for (let page = 0; page < MAX_PAGES; page += 1) {
-    const entry = await fetchPage(cursor, apiKey);
-    collected.push(...entry.items.map(toStory));
-    if (!entry.nextCursor || seen.has(entry.nextCursor)) break;
-    seen.add(entry.nextCursor);
-    cursor = entry.nextCursor;
+    for (let page = 0; page < MAX_PAGES; page += 1) {
+      const entry = await fetchPage(cursor, apiKey);
+      collected.push(...entry.items.map(toStory));
+      if (!entry.nextCursor || seen.has(entry.nextCursor)) break;
+      seen.add(entry.nextCursor);
+      cursor = entry.nextCursor;
+    }
+
+    listCache = { stories: collected, checkedAt: Date.now() };
+    return collected;
+  } catch {
+    return listCache?.stories ?? [];
   }
-
-  listCache = { stories: collected, checkedAt: Date.now() };
-  return collected;
 }
 
 export async function getFeedStory(id: string): Promise<FeedStory | null> {
@@ -170,15 +171,19 @@ export async function getFeedStory(id: string): Promise<FeedStory | null> {
   };
   if (cached?.etag) headers["If-None-Match"] = cached.etag;
 
-  const response = await fetch(`${FEED_BASE}/v1/stories/${id}`, { headers, cache: "no-store" });
-  if (response.status === 304 && cached) {
-    cached.checkedAt = Date.now();
-    return cached.story;
-  }
-  if (response.status === 404) return null;
-  if (!response.ok) throw new Error(`story ${response.status}`);
+  try {
+    const response = await fetch(`${FEED_BASE}/v1/stories/${id}`, { headers, cache: "no-store" });
+    if (response.status === 304 && cached) {
+      cached.checkedAt = Date.now();
+      return cached.story;
+    }
+    if (response.status === 404) return null;
+    if (!response.ok) return cached?.story ?? null;
 
-  const story = toStory((await response.json()) as RawItem);
-  stories.set(id, { etag: response.headers.get("etag") || "", story, checkedAt: Date.now() });
-  return story;
+    const story = toStory((await response.json()) as RawItem);
+    stories.set(id, { etag: response.headers.get("etag") || "", story, checkedAt: Date.now() });
+    return story;
+  } catch {
+    return cached?.story ?? null;
+  }
 }

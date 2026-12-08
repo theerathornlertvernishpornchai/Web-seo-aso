@@ -73,7 +73,7 @@ export async function searchContent(rawQuery: string) {
   const query = rawQuery.trim().toLowerCase();
   if (query.length < 1) return [];
 
-  const feed = await getFeedStories().catch(() => []);
+  const feed = await getFeedStories();
   const newsHits =
     feed.length > 0
       ? feed.map((item) => ({

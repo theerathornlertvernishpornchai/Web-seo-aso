@@ -23,7 +23,7 @@ export default async function HomePage() {
   const latest = latestAnnouncedDraw();
   const nextDraw = upcomingDraw();
   const leadGuide = guides[0];
-  const feed = await getFeedStories().catch(() => []);
+  const feed = await getFeedStories();
   const stories = feed.length > 0 ? feed : news;
   const leadNews = stories[0];
 

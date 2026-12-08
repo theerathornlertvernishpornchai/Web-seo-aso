@@ -18,7 +18,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const item = (await getFeedStory(slug).catch(() => null)) ?? getNewsItem(slug);
+  const item = (await getFeedStory(slug)) ?? getNewsItem(slug);
   if (!item) return {};
   return pageMetadata({
     title: item.title,
@@ -35,7 +35,7 @@ export default async function NewsDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const item = (await getFeedStory(slug).catch(() => null)) ?? getNewsItem(slug);
+  const item = (await getFeedStory(slug)) ?? getNewsItem(slug);
   if (!item) notFound();
   const draw = "drawId" in item && item.drawId ? getDraw(item.drawId) : undefined;
   const images = "images" in item ? item.images : [];
