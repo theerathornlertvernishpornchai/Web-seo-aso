@@ -1,5 +1,8 @@
 # Auto deploy (CI/CD)
 
+แนวทางของ monorepo นี้: **แยก CI/CD ต่อโฟลเดอร์ใน `sites/`**  
+(ดูภาพรวมที่ [`../README.md`](../README.md))
+
 เมื่อมีคน merge / push เข้า `main` และแก้ไฟล์ใต้ `sites/maenamnueng/`  
 GitHub Actions จะ build Next.js standalone แล้วอัปโหลดเข้า Server Deploy ของ News Intake ให้อัตโนมัติ
 
