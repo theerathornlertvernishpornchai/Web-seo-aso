@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { DrawResult } from "@/components/draw-result";
+import { PortraitStage } from "@/components/portrait-stage";
 import { Reveal } from "@/components/reveal";
 import { AdSlot, Container } from "@/components/ui";
 import { SampleNotice } from "@/components/editorial";
@@ -80,24 +80,7 @@ export default async function HomePage() {
             ) : null}
           </div>
           <div className="order-1 lg:order-2 lg:col-span-5">
-            <figure className="portrait-wrap relative mx-auto max-w-md">
-              <div className="portrait-frame">
-                <span className="portrait-ring" aria-hidden />
-                <span className="corner corner-tl" aria-hidden />
-                <span className="corner corner-br" aria-hidden />
-                <Image
-                  src={site.portrait}
-                  alt={site.portraitAlt}
-                  width={719}
-                  height={798}
-                  priority
-                  fetchPriority="high"
-                  quality={75}
-                  sizes="(min-width: 1024px) 380px, min(420px, 92vw)"
-                  className="relative z-[1] h-auto w-full object-cover"
-                />
-              </div>
-            </figure>
+            <PortraitStage />
           </div>
         </Container>
         <div className="hero-river" aria-hidden>

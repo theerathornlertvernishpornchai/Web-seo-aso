@@ -37,8 +37,8 @@ export default function AboutPage() {
           <Image
             src={site.portrait}
             alt={site.portraitAlt}
-            width={719}
-            height={798}
+            width={840}
+            height={840}
             sizes="(min-width: 1024px) 360px, 100vw"
             className="h-auto w-full border border-gold"
           />
