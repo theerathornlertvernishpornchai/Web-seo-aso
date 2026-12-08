@@ -15,14 +15,17 @@ import {
   sampleNotice,
   upcomingDraw,
 } from "@/lib/content";
+import { getFeedStories } from "@/lib/feed";
 import { formatThaiDate } from "@/lib/format";
 import { site } from "@/lib/site";
 
-export default function HomePage() {
+export default async function HomePage() {
   const latest = latestAnnouncedDraw();
   const nextDraw = upcomingDraw();
   const leadGuide = guides[0];
-  const leadNews = news[0];
+  const feed = await getFeedStories().catch(() => []);
+  const stories = feed.length > 0 ? feed : news;
+  const leadNews = stories[0];
 
   return (
     <>
@@ -136,7 +139,7 @@ export default function HomePage() {
           </article>
           <hr className="section-rule mt-8" />
           <ul>
-            {news.slice(1).map((item) => (
+            {stories.slice(1).map((item) => (
               <li key={item.slug} className="story-row grid gap-2 border-b border-gold/30 px-2 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
                 <time className="text-sm text-charcoal/60" dateTime={item.publishedAt}>
                   {formatThaiDate(item.publishedAt)}

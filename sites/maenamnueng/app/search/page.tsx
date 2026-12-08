@@ -25,7 +25,7 @@ async function SearchResults({
 }) {
   const params = await searchParams;
   const query = queryFromParams(params.q).slice(0, 80);
-  const hits = query ? searchContent(query) : [];
+  const hits = query ? await searchContent(query) : [];
 
   return (
     <div className="mt-8">

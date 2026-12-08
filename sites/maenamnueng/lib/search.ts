@@ -1,4 +1,5 @@
 import { articles, draws, faqs, guides, news } from "./content";
+import { getFeedStories } from "./feed";
 import { formatThaiDate } from "./format";
 
 export type SearchHit = {
@@ -68,11 +69,23 @@ function buildIndex(): SearchHit[] {
   ];
 }
 
-export function searchContent(rawQuery: string) {
+export async function searchContent(rawQuery: string) {
   const query = rawQuery.trim().toLowerCase();
   if (query.length < 1) return [];
 
-  return buildIndex().filter((hit) => {
+  const feed = await getFeedStories().catch(() => []);
+  const newsHits =
+    feed.length > 0
+      ? feed.map((item) => ({
+          href: `/news/${item.slug}`,
+          kind: "ข่าวสาร",
+          title: item.title,
+          excerpt: `${item.kicker} ${item.summary}`,
+        }))
+      : [];
+  const index = buildIndex().filter((hit) => feed.length === 0 || hit.kind !== "ข่าวสาร");
+
+  return [...index, ...newsHits].filter((hit) => {
     const haystack = `${hit.title} ${hit.excerpt} ${hit.kind}`.toLowerCase();
     return haystack.includes(query);
   });

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AdSlot, Container } from "@/components/ui";
 import { Breadcrumbs, PageIntro } from "@/components/editorial";
 import { news } from "@/lib/content";
+import { getFeedStories } from "@/lib/feed";
 import { formatThaiDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 
@@ -12,8 +13,9 @@ export const metadata = pageMetadata({
   path: "/news",
 });
 
-export default function NewsPage() {
-  const [lead, ...rest] = news;
+export default async function NewsPage() {
+  const feed = await getFeedStories().catch(() => []);
+  const [lead, ...rest] = feed.length > 0 ? feed : news;
 
   return (
     <Container className="pb-12 sm:pb-16">

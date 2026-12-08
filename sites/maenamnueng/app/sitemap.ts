@@ -1,9 +1,13 @@
 import type { MetadataRoute } from "next";
 import { articles, draws, guides, news } from "@/lib/content";
+import { getFeedStories } from "@/lib/feed";
 import { absoluteUrl } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths = ["/", "/about", "/news", "/guides", "/archive", "/results", "/articles", "/faq", "/policy"];
+
+  const feed = await getFeedStories().catch(() => []);
+  const newsItems = feed.length > 0 ? feed : news;
 
   return [
     ...staticPaths.map((path) => ({
@@ -11,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: path === "/" ? 1 : 0.7,
     })),
-    ...news.map((item) => ({
+    ...newsItems.map((item) => ({
       url: absoluteUrl(`/news/${item.slug}`),
       lastModified: item.updatedAt,
       changeFrequency: "monthly" as const,
