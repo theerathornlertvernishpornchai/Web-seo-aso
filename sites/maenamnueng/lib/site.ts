@@ -4,9 +4,9 @@ export const site = {
   tagline: "ข่าวสาร · แนวทางเลข · ผลสลากกินแบ่งรัฐบาล",
   description:
     "คลังข่าวสาร ความเคลื่อนไหว แนวทางเลขที่แม่น้ำหนึ่งเคยเผยแพร่พร้อมแหล่งอ้างอิง และผลสลากกินแบ่งรัฐบาล แยกตามงวด อ่านได้ทุกหน้าจอ",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://maenamnueng.com",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://แม่น้ำหนึ่ง.com",
   locale: "th_TH",
-  portrait: "/portrait.png",
+  portrait: "/portrait.webp",
   portraitAlt:
     "แม่น้ำหนึ่งในชุดกำมะหยี่สีแดง ผมเกล้าประดับโบว์ ยิ้มข้างต้นคริสต์มาสสีขาว",
   gloUrl: "https://www.glo.or.th/",

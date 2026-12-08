@@ -31,7 +31,8 @@ export default function HomePage() {
         <div className="hero-orb hero-orb-b" aria-hidden />
         <Container className="relative grid items-center gap-12 pt-8 pb-14 lg:grid-cols-12 lg:pt-10 lg:pb-16">
           <div className="order-2 lg:order-1 lg:col-span-7">
-            <p className="hero-kicker" aria-label={site.nameEn.toUpperCase()}>
+            <p className="hero-kicker">
+              <span className="sr-only">{site.nameEn.toUpperCase()}</span>
               {site.nameEn.toUpperCase().split("").map((letter, index) => (
                 <span key={`${letter}-${index}`} style={{ animationDelay: `${index * 0.045}s` }} aria-hidden>
                   {letter}
@@ -87,17 +88,24 @@ export default function HomePage() {
                   width={719}
                   height={798}
                   priority
-                  sizes="(min-width: 1024px) 380px, 100vw"
+                  fetchPriority="high"
+                  quality={75}
+                  sizes="(min-width: 1024px) 380px, min(420px, 92vw)"
                   className="relative z-[1] h-auto w-full object-cover"
                 />
               </div>
             </figure>
           </div>
         </Container>
-        <svg className="hero-river" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden>
-          <path className="wave wave-a" d="M0 70 C 180 20, 320 110, 520 70 S 860 20, 1080 74 1320 120, 1440 60" />
-          <path className="wave wave-b" d="M0 90 C 220 50, 380 120, 600 86 S 980 40, 1200 92 1500 70, 1600 80" />
-        </svg>
+        <div className="hero-river" aria-hidden>
+          <svg className="hero-river-shift" viewBox="-22 0 1546 120" preserveAspectRatio="none">
+            <path
+              className="wave wave-a"
+              d="M-22 76 C -10 73, -4 71, 0 70 C 180 20, 320 110, 520 70 S 860 20, 1080 74 1320 120, 1440 60 C 1468 50, 1496 42, 1524 36"
+            />
+            <path className="wave wave-b" d="M0 90 C 220 50, 380 120, 600 86 S 980 40, 1200 92 1500 70, 1600 80" />
+          </svg>
+        </div>
       </section>
 
       <section className="border-b border-gold/30 bg-white">
