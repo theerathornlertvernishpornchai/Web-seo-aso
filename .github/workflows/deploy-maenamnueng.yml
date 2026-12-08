@@ -43,6 +43,9 @@ jobs:
         run: npm run build
 
       - name: Pack zip (server.js at root)
+        env:
+          NEWS_FEED_API_KEY: ${{ secrets.NEWS_FEED_API_KEY }}
+          NEWS_INTAKE_API_KEY: ${{ secrets.NEWS_INTAKE_API_KEY }}
         run: |
           set -euo pipefail
           test -f .next/standalone/server.js
@@ -52,6 +55,10 @@ jobs:
           if [ -d public ]; then
             rm -rf .next/standalone/public
             cp -a public .next/standalone/public
+          fi
+          FEED_KEY="${NEWS_FEED_API_KEY:-${NEWS_INTAKE_API_KEY:-}}"
+          if [ -n "$FEED_KEY" ]; then
+            printf '%s' "$FEED_KEY" > .next/standalone/news-feed.key
           fi
           cd .next/standalone
           zip -r -q "$GITHUB_WORKSPACE/maenamnueng-standalone.zip" .

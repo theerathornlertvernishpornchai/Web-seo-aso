@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { AdSlot, Container } from "@/components/ui";
 import { Breadcrumbs, JsonLd } from "@/components/editorial";
 import { getDraw, getNewsItem, news } from "@/lib/content";
+import { getFeedStory } from "@/lib/feed";
 import { formatThaiDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 import { absoluteUrl, site } from "@/lib/site";
@@ -17,7 +18,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const item = getNewsItem(slug);
+  const item = (await getFeedStory(slug).catch(() => null)) ?? getNewsItem(slug);
   if (!item) return {};
   return pageMetadata({
     title: item.title,
@@ -34,9 +35,11 @@ export default async function NewsDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const item = getNewsItem(slug);
+  const item = (await getFeedStory(slug).catch(() => null)) ?? getNewsItem(slug);
   if (!item) notFound();
-  const draw = item.drawId ? getDraw(item.drawId) : undefined;
+  const draw = "drawId" in item && item.drawId ? getDraw(item.drawId) : undefined;
+  const images = "images" in item ? item.images : [];
+  const sources = "sources" in item ? item.sources : [];
 
   return (
     <Container className="pb-12 sm:pb-16">
@@ -52,7 +55,7 @@ export default async function NewsDetailPage({
           mainEntityOfPage: absoluteUrl(`/news/${item.slug}`),
           author: { "@type": "Person", name: site.name },
           publisher: { "@type": "Organization", name: site.name },
-          image: absoluteUrl(site.portrait),
+          image: images[0]?.url ?? absoluteUrl(site.portrait),
         }}
       />
       <Breadcrumbs
@@ -75,11 +78,40 @@ export default async function NewsDetailPage({
         <div className="my-8">
           <AdSlot slot="news-article" size="inline" />
         </div>
-        <div className="space-y-5 text-base leading-8">
+        {images.length > 0 ? (
+          <div className="mt-6 space-y-4">
+            {images.map((image) => (
+              <img
+                key={image.url}
+                src={image.url}
+                alt={item.title}
+                width={image.width}
+                height={image.height}
+                className="w-full"
+              />
+            ))}
+          </div>
+        ) : null}
+        <div className="mt-6 space-y-5 text-base leading-8">
           {item.body.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
+        {sources.length > 0 ? (
+          <ul className="mt-8 space-y-2 border-t border-gold pt-4 text-sm">
+            {sources.map((source) => (
+              <li key={`${source.name}-${source.url ?? ""}`}>
+                {source.url ? (
+                  <a href={source.url} className="text-ruby underline underline-offset-4" rel="noreferrer">
+                    {source.name}
+                  </a>
+                ) : (
+                  source.name
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : null}
         {draw ? (
           <p className="mt-8 border-t border-gold pt-4 text-sm">
             งวดที่เกี่ยวข้อง{" "}
