@@ -14,7 +14,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function NewsPage() {
-  const feed = await getFeedStories().catch(() => []);
+  const feed = await getFeedStories();
   const [lead, ...rest] = feed.length > 0 ? feed : news;
 
   return (

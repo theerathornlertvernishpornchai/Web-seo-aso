@@ -6,7 +6,7 @@ import { absoluteUrl } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPaths = ["/", "/about", "/news", "/guides", "/archive", "/results", "/articles", "/faq", "/policy"];
 
-  const feed = await getFeedStories().catch(() => []);
+  const feed = await getFeedStories();
   const newsItems = feed.length > 0 ? feed : news;
 
   return [
