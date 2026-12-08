@@ -205,7 +205,7 @@ export function SiteHeader() {
             <BrandMark />
           </Link>
 
-          <nav aria-label="หลัก" className="site-nav ml-4 hidden items-center xl:flex">
+          <nav aria-label="หลัก" className="site-nav hidden items-center xl:flex">
             {nav.map((item) => (
               <Link
                 key={item.href}
