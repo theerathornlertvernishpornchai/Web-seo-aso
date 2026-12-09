@@ -1,0 +1,191 @@
+import fs from "node:fs";
+import path from "node:path";
+import { connection } from "next/server";
+
+const FEED_BASE = (process.env.NEWS_FEED_BASE_URL || "https://bluedragon-th.xyz").replace(/\/$/, "");
+const FEED_CATEGORY = process.env.NEWS_FEED_CATEGORY?.trim() || "";
+const PAGE_LIMIT = 20;
+const REVALIDATE_MS = 60_000;
+const MAX_PAGES = 50;
+
+type RawImage = { url?: string; width?: number; height?: number };
+type RawSource = { source_name?: string; source_url?: string };
+type RawItem = {
+  id: number | string;
+  title: string;
+  summary?: string | null;
+  body?: string | null;
+  category?: string | null;
+  published_at: string;
+  updated_at?: string;
+  sources?: RawSource[];
+  images?: RawImage[];
+};
+
+export type FeedImage = { url: string; width?: number; height?: number };
+export type FeedSource = { name: string; url?: string };
+
+export type FeedStory = {
+  slug: string;
+  publishedAt: string;
+  updatedAt: string;
+  kicker: string;
+  title: string;
+  summary: string;
+  body: string[];
+  images: FeedImage[];
+  sources: FeedSource[];
+};
+
+type PageEntry = {
+  etag: string;
+  items: RawItem[];
+  nextCursor: string | null;
+  checkedAt: number;
+};
+
+type StoryEntry = {
+  etag: string;
+  story: FeedStory;
+  checkedAt: number;
+};
+
+const pages = new Map<string, PageEntry>();
+const stories = new Map<string, StoryEntry>();
+let listCache: { stories: FeedStory[]; checkedAt: number } | null = null;
+
+function readKey() {
+  const fromEnv = process.env.NEWS_FEED_API_KEY?.trim();
+  if (fromEnv) return fromEnv;
+  const bases = [process.cwd(), path.dirname(process.argv[1] || ""), path.join(process.cwd(), "..")];
+  for (const base of bases) {
+    try {
+      const text = fs.readFileSync(path.join(base, "news-feed.key"), "utf8").trim();
+      if (text) return text;
+    } catch {
+      /* key file is written only into the deploy bundle */
+    }
+  }
+  return "";
+}
+
+function toStory(item: RawItem): FeedStory {
+  const paragraphs = (item.body || "")
+    .replace(/\r/g, "")
+    .split(/\n+/)
+    .map((line) => line.trim())
+    .filter((line) => line && line !== ">" && line !== "หน้าหลัก");
+  const summary = (item.summary || paragraphs[0] || item.title).trim();
+  return {
+    slug: String(item.id),
+    publishedAt: item.published_at,
+    updatedAt: item.updated_at || item.published_at,
+    kicker: item.category || "ข่าวสาร",
+    title: item.title,
+    summary,
+    body: paragraphs.length > 0 ? paragraphs : [summary],
+    images: (item.images || [])
+      .filter((image): image is RawImage & { url: string } => Boolean(image.url))
+      .map((image) => ({ url: image.url, width: image.width, height: image.height })),
+    sources: (item.sources || []).map((source) => ({
+      name: source.source_name || "แหล่งข่าว",
+      url: source.source_url,
+    })),
+  };
+}
+
+async function fetchPage(cursor: string | null, apiKey: string): Promise<PageEntry> {
+  const cacheKey = `${FEED_CATEGORY}|${cursor ?? ""}`;
+  const cached = pages.get(cacheKey);
+  const url = new URL("/v1/feed", FEED_BASE);
+  url.searchParams.set("limit", String(PAGE_LIMIT));
+  if (FEED_CATEGORY) url.searchParams.set("category", FEED_CATEGORY);
+  if (cursor) url.searchParams.set("cursor", cursor);
+
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-API-Key": apiKey,
+  };
+  if (cached?.etag) headers["If-None-Match"] = cached.etag;
+
+  const response = await fetch(url, { headers, cache: "no-store" });
+  if (response.status === 304 && cached) {
+    cached.checkedAt = Date.now();
+    return cached;
+  }
+  if (!response.ok) {
+    throw new Error(`feed ${response.status}`);
+  }
+
+  const data = (await response.json()) as { items?: RawItem[]; next_cursor?: string | null };
+  const entry: PageEntry = {
+    etag: response.headers.get("etag") || "",
+    items: data.items ?? [],
+    nextCursor: data.next_cursor ?? null,
+    checkedAt: Date.now(),
+  };
+  pages.set(cacheKey, entry);
+  return entry;
+}
+
+export async function getFeedStories(): Promise<FeedStory[]> {
+  await connection();
+  if (listCache && Date.now() - listCache.checkedAt < REVALIDATE_MS) {
+    return listCache.stories;
+  }
+
+  const apiKey = readKey();
+  if (!apiKey) return listCache?.stories ?? [];
+
+  try {
+    const collected: FeedStory[] = [];
+    let cursor: string | null = null;
+    const seen = new Set<string>();
+
+    for (let page = 0; page < MAX_PAGES; page += 1) {
+      const entry = await fetchPage(cursor, apiKey);
+      collected.push(...entry.items.map(toStory));
+      if (!entry.nextCursor || seen.has(entry.nextCursor)) break;
+      seen.add(entry.nextCursor);
+      cursor = entry.nextCursor;
+    }
+
+    listCache = { stories: collected, checkedAt: Date.now() };
+    return collected;
+  } catch {
+    return listCache?.stories ?? [];
+  }
+}
+
+export async function getFeedStory(id: string): Promise<FeedStory | null> {
+  await connection();
+  if (!/^\d+$/.test(id)) return null;
+
+  const cached = stories.get(id);
+  if (cached && Date.now() - cached.checkedAt < REVALIDATE_MS) return cached.story;
+
+  const apiKey = readKey();
+  if (!apiKey) return cached?.story ?? null;
+
+  const headers: Record<string, string> = {
+    Accept: "application/json",
+    "X-API-Key": apiKey,
+  };
+  if (cached?.etag) headers["If-None-Match"] = cached.etag;
+
+  try {
+    const response = await fetch(`${FEED_BASE}/v1/stories/${id}`, { headers, cache: "no-store" });
+    if (response.status === 304 && cached) {
+      cached.checkedAt = Date.now();
+      return cached.story;
+    }
+    if (response.status === 404) return null;
+    if (!response.ok) return cached?.story ?? null;
+
+    const story = toStory((await response.json()) as RawItem);
+    stories.set(id, { etag: response.headers.get("etag") || "", story, checkedAt: Date.now() });
+    return story;
+  } catch {
+    return cached?.story ?? null;
+  }
+}
