@@ -21,13 +21,17 @@ export function Reveal({
       setShown(true);
       return;
     }
+    if (node.getBoundingClientRect().top < window.innerHeight && node.getBoundingClientRect().bottom > 0) {
+      setShown(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry?.isIntersecting) return;
         setShown(true);
         observer.disconnect();
       },
-      { threshold: 0.16, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0, rootMargin: "0px 0px 12% 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
