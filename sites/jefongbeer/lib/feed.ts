@@ -55,7 +55,7 @@ const stories = new Map<string, StoryEntry>();
 let listCache: { stories: FeedStory[]; checkedAt: number } | null = null;
 
 function readKey() {
-  const fromEnv = process.env.NEWS_FEED_API_KEY?.trim();
+  const fromEnv = process.env.NEWS_FEED_API_KEY_JEFONGBEER?.trim();
   if (fromEnv) return fromEnv;
   const bases = [process.cwd(), path.dirname(process.argv[1] || ""), path.join(process.cwd(), "..")];
   for (const base of bases) {

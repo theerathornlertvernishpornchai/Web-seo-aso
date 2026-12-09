@@ -24,11 +24,15 @@ Secrets ที่เกี่ยวกับฟีด:
 
 | Secret | ใช้กับ |
 | --- | --- |
-| `NEWS_FEED_API_KEY` | ค่าเริ่มต้นร่วม (เช่น key แม่น้ำหนึ่ง) |
-| `NEWS_FEED_API_KEY_JEFONGBEER` | ถ้ามี key แยกของเจ๊ฟอง |
-| `NEWS_FEED_API_KEY_JENUKBARAMI` | ถ้ามี key แยกของเจ๊นุ๊ก |
+| `NEWS_FEED_API_KEY` | แม่น้ำหนึ่ง หมวด `hauy-001` |
+| `NEWS_FEED_API_KEY_JEFONGBEER` | เจ๊ฟองเบียร์ เท่านั้น |
+| `NEWS_FEED_API_KEY_JENUKBARAMI` | เจ๊นุ๊กบารมีมหาเฮง หมวด `hauy-003` |
 
-CI จะเขียน key ลงไฟล์ `news-feed.key` ใน zip standalone (ไม่ใส่ใน git)
+แต่ละไซต์อ่านเฉพาะ secret ของตัวเอง ไม่ยืมคีย์ของอีกคน คนใหม่ให้เพิ่ม secret `NEWS_FEED_API_KEY_<SLUG>` กับหมวดของคนนั้น
+
+รันบนเครื่องให้สร้าง `sites/<slug>/.env.local` แล้วใส่คีย์ของไซต์นั้น Next โหลดไฟล์นี้เองตอน `npm run dev` ไฟล์ถูก `.gitignore` ด้วยกฎ `.env*` จึงไม่ถูก push
+
+CI ตอน deploy จะเขียน key ลงไฟล์ `news-feed.key` ใน zip standalone (ไม่ใส่ใน git)
 
 Secrets deploy ที่ใช้ร่วมกัน: `NEWS_INTAKE_BASE_URL`, `NEWS_INTAKE_API_KEY`
 

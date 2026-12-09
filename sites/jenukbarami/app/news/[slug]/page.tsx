@@ -23,8 +23,8 @@ export default async function NewsDetailPage({ params }: Props) {
   if (!item) notFound();
 
   return (
-    <main className="news-panel">
-      <article className="news-panel-inner article">
+    <main className="band band-paper page">
+      <article className="shell article">
         <p className="nav-links">
           <Link href="/news">← ข่าวทั้งหมด</Link>
         </p>

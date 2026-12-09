@@ -13,15 +13,12 @@ export default async function NewsPage() {
   const stories = await getFeedStories().catch(() => []);
 
   return (
-    <main className="news-panel">
-      <div className="news-panel-inner">
-        <p className="nav-links">
-          <Link href="/">← หน้าแรก</Link>
-        </p>
-        <div className="section-head">
-          <p className="kicker">ข่าวสาร</p>
-          <h1>ข่าวทั้งหมด</h1>
-        </div>
+    <main className="shell page">
+      <header className="page-head">
+        <p className="kicker">ข่าวสาร</p>
+        <h1>ข่าวทั้งหมด</h1>
+        <p>รายการจากฟีด News Intake ของเจ๊นุ๊กบารมีมหาเฮง เรียงจากเรื่องล่าสุด</p>
+      </header>
         {stories.length === 0 ? (
           <p className="empty">ยังไม่มีข่าวจากฟีด</p>
         ) : (
@@ -38,7 +35,6 @@ export default async function NewsPage() {
             ))}
           </ul>
         )}
-      </div>
     </main>
   );
 }

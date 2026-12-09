@@ -1,16 +1,108 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Anuphan } from "next/font/google";
+import Link from "next/link";
 import { site } from "@/lib/site";
 import "./globals.css";
 
+const anuphan = Anuphan({
+  subsets: ["thai", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: site.name,
-  description: `${site.name} — กำลังจัดทำ`,
+  metadataBase: new URL(site.url),
+  title: {
+    default: `${site.name} | ข่าวและแนวทางเลข`,
+    template: `%s | ${site.name}`,
+  },
+  description: site.description,
+  applicationName: site.name,
+  keywords: [site.name, "แนวทางเลข", "สลากกินแบ่งรัฐบาล", "ข่าวหวย"],
+  openGraph: {
+    title: `${site.name} | ข่าวและแนวทางเลข`,
+    description: site.description,
+    locale: site.locale,
+    type: "website",
+    siteName: site.name,
+    images: [{ url: site.portrait, alt: site.portraitAlt }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: site.name,
+    description: site.description,
+    images: [site.portrait],
+  },
+  alternates: { canonical: "/" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0f4a34",
+  width: "device-width",
+  initialScale: 1,
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: site.name,
+      alternateName: site.nameEn,
+      url: site.url,
+      description: site.description,
+      inLanguage: "th",
+    },
+    {
+      "@type": "Person",
+      name: site.name,
+      alternateName: site.nameEn,
+      description: site.description,
+      image: new URL(site.portrait, site.url).toString(),
+      url: site.url,
+    },
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="th">
-      <body>{children}</body>
+      <body className={anuphan.className}>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <header className="topbar">
+          <div className="shell topbar-inner">
+            <Link href="/" className="brand">
+              <span>{site.nameEn}</span>
+              <strong>{site.name}</strong>
+            </Link>
+            <nav aria-label="หลัก">
+              <Link href="/">หน้าแรก</Link>
+              <Link href="/guides">แนวทาง</Link>
+              <Link href="/news">ข่าวสาร</Link>
+              <Link href="/about">ประวัติ</Link>
+            </nav>
+          </div>
+        </header>
+        {children}
+        <footer className="site-foot">
+          <div className="shell foot-grid">
+            <div>
+              <p className="foot-brand">{site.name}</p>
+              <p>คลังข่าวและแนวทางเลขที่เผยแพร่ต่อสาธารณะ แยกจากผลรางวัลทางการ</p>
+            </div>
+            <nav aria-label="ท้ายหน้า">
+              <Link href="/guides">แนวทาง</Link>
+              <Link href="/news">ข่าวสาร</Link>
+              <Link href="/about">ประวัติ</Link>
+              <Link href="/policy">นโยบายการเผยแพร่</Link>
+            </nav>
+            <p className="foot-note">
+              ผลรางวัลที่ใช้ยืนยันตัวเลขคือประกาศของ{" "}
+              <a href={site.gloUrl}>สำนักงานสลากกินแบ่งรัฐบาล</a>
+            </p>
+          </div>
+        </footer>
+      </body>
     </html>
   );
 }

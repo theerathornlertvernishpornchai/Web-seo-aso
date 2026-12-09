@@ -3,7 +3,7 @@ import path from "node:path";
 import { connection } from "next/server";
 
 const FEED_BASE = (process.env.NEWS_FEED_BASE_URL || "https://bluedragon-th.xyz").replace(/\/$/, "");
-const FEED_CATEGORY = process.env.NEWS_FEED_CATEGORY?.trim() || "";
+const FEED_CATEGORY = process.env.NEWS_FEED_CATEGORY?.trim() || "hauy-001";
 const PAGE_LIMIT = 20;
 const REVALIDATE_MS = 60_000;
 const MAX_PAGES = 50;

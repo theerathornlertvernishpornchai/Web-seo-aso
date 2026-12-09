@@ -3,7 +3,7 @@ import path from "node:path";
 import { connection } from "next/server";
 
 const FEED_BASE = (process.env.NEWS_FEED_BASE_URL || "https://bluedragon-th.xyz").replace(/\/$/, "");
-const FEED_CATEGORY = process.env.NEWS_FEED_CATEGORY?.trim() || "";
+const FEED_CATEGORY = process.env.NEWS_FEED_CATEGORY?.trim() || "hauy-003";
 const PAGE_LIMIT = 20;
 const REVALIDATE_MS = 60_000;
 const MAX_PAGES = 50;
@@ -55,7 +55,7 @@ const stories = new Map<string, StoryEntry>();
 let listCache: { stories: FeedStory[]; checkedAt: number } | null = null;
 
 function readKey() {
-  const fromEnv = process.env.NEWS_FEED_API_KEY?.trim();
+  const fromEnv = process.env.NEWS_FEED_API_KEY_JENUKBARAMI?.trim();
   if (fromEnv) return fromEnv;
   const bases = [process.cwd(), path.dirname(process.argv[1] || ""), path.join(process.cwd(), "..")];
   for (const base of bases) {
