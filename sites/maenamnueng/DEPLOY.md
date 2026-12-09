@@ -15,8 +15,9 @@ Repo → **Settings → Secrets and variables → Actions**
 | Name | ตัวอย่าง | ความหมาย |
 | --- | --- | --- |
 | `NEWS_INTAKE_BASE_URL` | `https://bluedragon-th.xyz` | URL ของ News Intake |
-| `NEWS_INTAKE_API_KEY` | `nik_...` | Admin API key |
+| `NEWS_INTAKE_API_KEY` | `nik_...` | Admin API key (อัปโหลด zip) |
 | `NEWS_INTAKE_SITE_ID` | `1` | รหัสไซต์ `meanumnueng` ในหน้า Server Deploy |
+| `NEWS_FEED_API_KEY` | `nik_...` | Consumer key สำหรับดึง `/v1/feed` (ถ้าไม่ตั้ง จะ fallback เป็น `NEWS_INTAKE_API_KEY`) |
 
 ## ใช้งาน
 

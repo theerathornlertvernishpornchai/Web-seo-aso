@@ -3,6 +3,7 @@ import path from "node:path";
 import { connection } from "next/server";
 
 const FEED_BASE = (process.env.NEWS_FEED_BASE_URL || "https://bluedragon-th.xyz").replace(/\/$/, "");
+const FEED_CATEGORY = process.env.NEWS_FEED_CATEGORY?.trim() || "";
 const PAGE_LIMIT = 20;
 const REVALIDATE_MS = 60_000;
 const MAX_PAGES = 50;
@@ -94,10 +95,11 @@ function toStory(item: RawItem): FeedStory {
 }
 
 async function fetchPage(cursor: string | null, apiKey: string): Promise<PageEntry> {
-  const cacheKey = cursor ?? "";
+  const cacheKey = `${FEED_CATEGORY}|${cursor ?? ""}`;
   const cached = pages.get(cacheKey);
   const url = new URL("/v1/feed", FEED_BASE);
   url.searchParams.set("limit", String(PAGE_LIMIT));
+  if (FEED_CATEGORY) url.searchParams.set("category", FEED_CATEGORY);
   if (cursor) url.searchParams.set("cursor", cursor);
 
   const headers: Record<string, string> = {
