@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { getAds, pickBannerForSlot } from "@/lib/ads";
 
 const heights = {
   leaderboard: "min-h-[90px] sm:min-h-[110px]",
@@ -6,13 +7,42 @@ const heights = {
   rectangle: "min-h-[250px] sm:min-h-[280px]",
 } as const;
 
-export function AdSlot({
+export async function AdSlot({
   slot,
   size = "leaderboard",
 }: {
   slot: string;
   size?: keyof typeof heights;
 }) {
+  const { banners } = await getAds();
+  const banner = pickBannerForSlot(banners, slot, size);
+
+  if (banner) {
+    return (
+      <aside
+        aria-label={`พื้นที่โฆษณา ${slot}`}
+        data-ad-slot={slot}
+        className="flex items-center justify-center"
+      >
+        <a
+          href={banner.target_url}
+          target="_blank"
+          rel="noopener noreferrer sponsored"
+          className="block overflow-hidden rounded-lg border border-gold/40 bg-white shadow-sm transition hover:opacity-95"
+        >
+          <img
+            src={banner.image_url}
+            alt={banner.alt || banner.title}
+            width={banner.width}
+            height={banner.height}
+            loading="lazy"
+            className="h-auto max-h-[280px] max-w-full object-contain"
+          />
+        </a>
+      </aside>
+    );
+  }
+
   return (
     <aside
       aria-label={`พื้นที่โฆษณา ${slot}`}
