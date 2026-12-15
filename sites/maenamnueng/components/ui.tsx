@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { getAds, pickBannerForSlot } from "@/lib/ads";
+import { getAds, pickBannerForSlot, toPlayableVideo } from "@/lib/ads";
 
 const heights = {
   leaderboard: "min-h-[90px] sm:min-h-[110px]",
@@ -17,7 +17,43 @@ export async function AdSlot({
   const { banners } = await getAds();
   const banner = pickBannerForSlot(banners, slot, size);
 
-  if (banner) {
+  if (banner?.media_type === "video" && banner.video_url) {
+    const playable = toPlayableVideo(banner.video_url);
+    if (playable) {
+      return (
+        <aside
+          aria-label={`พื้นที่โฆษณาวิดีโอ ${slot}`}
+          data-ad-slot={slot}
+          data-ad-media="video"
+          className="flex w-full items-center justify-center"
+        >
+          <div className="w-full overflow-hidden rounded-lg border border-gold/40 bg-black shadow-sm">
+            {playable.kind === "video" ? (
+              <video
+                src={playable.src}
+                poster={banner.image_url ?? undefined}
+                controls
+                playsInline
+                className="aspect-video h-auto max-h-[280px] w-full object-contain"
+              >
+                <track kind="captions" />
+              </video>
+            ) : (
+              <iframe
+                src={playable.src}
+                title={banner.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="aspect-video h-auto max-h-[280px] w-full border-0"
+              />
+            )}
+          </div>
+        </aside>
+      );
+    }
+  }
+
+  if (banner?.image_url) {
     return (
       <aside
         aria-label={`พื้นที่โฆษณา ${slot}`}
@@ -33,8 +69,8 @@ export async function AdSlot({
           <img
             src={banner.image_url}
             alt={banner.alt || banner.title}
-            width={banner.width}
-            height={banner.height}
+            width={banner.width || undefined}
+            height={banner.height || undefined}
             loading="lazy"
             className="h-auto max-h-[280px] max-w-full object-contain"
           />

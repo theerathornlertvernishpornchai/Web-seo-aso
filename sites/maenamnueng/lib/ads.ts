@@ -20,7 +20,9 @@ export type AdBanner = {
   title: string;
   alt: string;
   slot: string;
-  image_url: string;
+  media_type?: "image" | "video";
+  video_url?: string | null;
+  image_url: string | null;
   target_url: string;
   width: number;
   height: number;
@@ -100,4 +102,32 @@ export function pickBannerForSlot(
     if (match) return match;
   }
   return banners[0] ?? null;
+}
+
+/** แปลง YouTube / Vimeo เป็น URL ฝังเล่น; ถ้าเป็น .mp4 คืนค่าเดิม */
+export function toPlayableVideo(url: string): { kind: "iframe" | "video"; src: string } | null {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\./, "");
+
+    if (host === "youtu.be") {
+      const id = u.pathname.replace(/^\//, "").split("/")[0];
+      if (id) return { kind: "iframe", src: `https://www.youtube.com/embed/${id}` };
+    }
+    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+      const id = u.searchParams.get("v") || u.pathname.match(/\/embed\/([^/?#]+)/)?.[1] || u.pathname.match(/\/shorts\/([^/?#]+)/)?.[1];
+      if (id) return { kind: "iframe", src: `https://www.youtube.com/embed/${id}` };
+    }
+    if (host === "vimeo.com") {
+      const id = u.pathname.split("/").filter(Boolean)[0];
+      if (id && /^\d+$/.test(id)) return { kind: "iframe", src: `https://player.vimeo.com/video/${id}` };
+    }
+    if (/\.(mp4|webm|ogg)(\?|$)/i.test(u.pathname)) {
+      return { kind: "video", src: url };
+    }
+    // หน้าเว็บวิดีโอทั่วไป — เปิดใน iframe
+    return { kind: "iframe", src: url };
+  } catch {
+    return null;
+  }
 }
