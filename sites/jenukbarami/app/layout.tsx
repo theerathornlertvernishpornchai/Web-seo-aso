@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anuphan } from "next/font/google";
-import Link from "next/link";
+import { SiteChrome } from "@/components/site-chrome";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -69,39 +69,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="th">
       <body className={anuphan.className}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <header className="topbar">
-          <div className="shell topbar-inner">
-            <Link href="/" className="brand">
-              <span>{site.nameEn}</span>
-              <strong>{site.name}</strong>
-            </Link>
-            <nav aria-label="หลัก">
-              <Link href="/">หน้าแรก</Link>
-              <Link href="/guides">แนวทาง</Link>
-              <Link href="/news">ข่าวสาร</Link>
-              <Link href="/about">ประวัติ</Link>
-            </nav>
-          </div>
-        </header>
-        {children}
-        <footer className="site-foot">
-          <div className="shell foot-grid">
-            <div>
-              <p className="foot-brand">{site.name}</p>
-              <p>คลังข่าวและแนวทางเลขที่เผยแพร่ต่อสาธารณะ แยกจากผลรางวัลทางการ</p>
-            </div>
-            <nav aria-label="ท้ายหน้า">
-              <Link href="/guides">แนวทาง</Link>
-              <Link href="/news">ข่าวสาร</Link>
-              <Link href="/about">ประวัติ</Link>
-              <Link href="/policy">นโยบายการเผยแพร่</Link>
-            </nav>
-            <p className="foot-note">
-              ผลรางวัลที่ใช้ยืนยันตัวเลขคือประกาศของ{" "}
-              <a href={site.gloUrl}>สำนักงานสลากกินแบ่งรัฐบาล</a>
-            </p>
-          </div>
-        </footer>
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );
