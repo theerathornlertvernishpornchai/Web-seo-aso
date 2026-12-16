@@ -7,3 +7,4 @@ out
 news-feed.key
 *.tsbuildinfo
 next-env.d.ts
+data/
