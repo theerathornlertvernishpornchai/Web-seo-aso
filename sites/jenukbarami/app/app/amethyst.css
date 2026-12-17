@@ -1,0 +1,338 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* ==========================================================================
+   AMETHYST FORTUNE — Isolated Design System for /app/*
+   Zero CSS leakage onto the main green editorial site (/)
+   ========================================================================== */
+
+.amethyst-root {
+  --af-bg-primary: #10091f;
+  --af-bg-secondary: #1c1035;
+  --af-surface: #291844;
+  --af-surface-elevated: #331f54;
+  --af-purple: #8b5cf6;
+  --af-amethyst: #a855f7;
+  --af-lavender: #d8b4fe;
+  --af-gold: #e8c77b;
+  --af-gold-deep: #b89046;
+  --af-text-primary: #f5f0ff;
+  --af-text-secondary: #ada0c5;
+  --af-text-muted: #8273a0;
+  --af-border-crystal: rgba(168, 85, 247, 0.32);
+  --af-border-gold: rgba(232, 199, 123, 0.34);
+
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--af-bg-primary);
+  color: var(--af-text-primary);
+  font-family: var(--font-af-body), "Maitree", Georgia, serif;
+  line-height: 1.75;
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+@layer base {
+  .amethyst-root *,
+  .amethyst-root *::before,
+  .amethyst-root *::after {
+    box-sizing: border-box;
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .amethyst-root h1,
+  .amethyst-root h2,
+  .amethyst-root h3,
+  .amethyst-root h4 {
+    margin: 0;
+    line-height: 1.25;
+  }
+
+  .amethyst-root p,
+  .amethyst-root dl,
+  .amethyst-root dd {
+    margin: 0;
+  }
+
+  .amethyst-root ul,
+  .amethyst-root ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .amethyst-root a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .amethyst-root button {
+    font: inherit;
+    color: inherit;
+    background-color: transparent;
+    background-image: none;
+    padding: 0;
+    cursor: pointer;
+    appearance: none;
+  }
+}
+
+.af-font-display {
+  font-family: var(--font-af-display), "Charm", Georgia, serif;
+}
+
+.af-font-accent {
+  font-family: var(--font-af-accent), "Cinzel", Georgia, serif;
+}
+
+.af-font-body {
+  font-family: var(--font-af-body), "Maitree", Georgia, serif;
+}
+
+/* Gold metallic headline text */
+.af-gold-text {
+  background: linear-gradient(135deg, #fbf0cf 0%, #e8c77b 48%, #c79a48 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.af-lavender-text {
+  background: linear-gradient(135deg, #f5f0ff 0%, #d8b4fe 55%, #a855f7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Cosmic Background Layers */
+.af-cosmic-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -5%, rgba(168, 85, 247, 0.28) 0%, rgba(28, 16, 53, 0.72) 52%, #10091f 100%),
+    radial-gradient(circle at 12% 28%, rgba(139, 92, 246, 0.16) 0%, transparent 42%),
+    radial-gradient(circle at 88% 68%, rgba(232, 199, 123, 0.1) 0%, transparent 38%),
+    #10091f;
+}
+
+/* Ornate AAA Fantasy Panel */
+.af-crystal-panel {
+  position: relative;
+  background: linear-gradient(160deg, rgba(41, 24, 68, 0.78) 0%, rgba(22, 12, 42, 0.92) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.28);
+  box-shadow:
+    0 20px 50px rgba(5, 2, 14, 0.65),
+    inset 0 1px 0 rgba(216, 180, 254, 0.14);
+  backdrop-filter: blur(12px);
+}
+
+.af-crystal-panel--gold {
+  border-color: rgba(232, 199, 123, 0.36);
+  box-shadow:
+    0 24px 60px rgba(5, 2, 14, 0.72),
+    0 0 32px rgba(232, 199, 123, 0.08),
+    inset 0 1px 0 rgba(246, 227, 180, 0.2);
+}
+
+/* Ornamental Gold Divider */
+.af-gold-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 520px;
+  margin-inline: auto;
+}
+
+.af-gold-divider::before,
+.af-gold-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232, 199, 123, 0.55), transparent);
+}
+
+/* Phone Mockup Frame */
+.af-phone-frame {
+  position: relative;
+  border-radius: 2.3rem;
+  padding: 10px;
+  background: linear-gradient(145deg, rgba(232, 199, 123, 0.45) 0%, rgba(139, 92, 246, 0.35) 50%, rgba(41, 24, 68, 0.9) 100%);
+  box-shadow:
+    0 32px 80px rgba(4, 1, 12, 0.85),
+    0 0 48px rgba(168, 85, 247, 0.26),
+    inset 0 1px 1px rgba(255, 245, 214, 0.4);
+}
+
+.af-phone-screen {
+  position: relative;
+  border-radius: 1.85rem;
+  overflow: hidden;
+  background: #10091f;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Buttons */
+.af-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.9rem 1.75rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: #f5f0ff;
+  background: linear-gradient(135deg, #8b5cf6 0%, #a855f7 52%, #6d28d9 100%);
+  border: 1px solid rgba(232, 199, 123, 0.48);
+  box-shadow:
+    0 12px 30px rgba(139, 92, 246, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+}
+
+.af-btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 38px rgba(168, 85, 247, 0.5),
+    0 0 24px rgba(232, 199, 123, 0.22);
+  filter: brightness(1.06);
+}
+
+.af-btn-gold-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.9rem 1.65rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  color: #e8c77b;
+  background: rgba(28, 16, 53, 0.72);
+  border: 1px solid rgba(232, 199, 123, 0.44);
+  box-shadow: 0 10px 24px rgba(6, 2, 16, 0.45);
+  transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+}
+
+.af-btn-gold-outline:hover {
+  transform: translateY(-2px);
+  background: rgba(41, 24, 68, 0.9);
+  border-color: rgba(232, 199, 123, 0.8);
+}
+
+/* Focus ring for Accessibility */
+.amethyst-root a:focus-visible,
+.amethyst-root button:focus-visible {
+  outline: 2px solid #e8c77b;
+  outline-offset: 3px;
+}
+
+/* Ambient Keyframes */
+@keyframes af-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes af-spin-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes af-float {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes af-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.2);
+  }
+}
+
+.af-animate-spin-slow {
+  animation: af-spin-slow 56s linear infinite;
+}
+
+.af-animate-spin-reverse {
+  animation: af-spin-reverse 78s linear infinite;
+}
+
+.af-animate-float {
+  animation: af-float 5.5s ease-in-out infinite;
+}
+
+.af-star-dot {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: af-twinkle var(--twinkle-dur, 4.5s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+/* Legal / Privacy Document Mode — High Readability, Zero Distraction */
+.af-legal-doc {
+  color: #e9e2f8;
+  line-height: 1.85;
+}
+
+.af-legal-doc h2 {
+  font-family: var(--font-af-body), "Maitree", Georgia, serif;
+  font-weight: 700;
+  color: #e8c77b;
+  font-size: 1.35rem;
+  margin-bottom: 0.75rem;
+  scroll-margin-top: 6rem;
+}
+
+.af-legal-doc h3 {
+  font-family: var(--font-af-body), "Maitree", Georgia, serif;
+  font-weight: 600;
+  color: #d8b4fe;
+  font-size: 1.08rem;
+  margin-top: 1.25rem;
+  margin-bottom: 0.45rem;
+}
+
+.af-legal-doc ul {
+  margin: 0.65rem 0 0;
+  padding-left: 1.35rem;
+  list-style: disc;
+}
+
+.af-legal-doc li {
+  margin-bottom: 0.45rem;
+  color: #cfc4e6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .af-animate-spin-slow,
+  .af-animate-spin-reverse,
+  .af-animate-float,
+  .af-star-dot {
+    animation: none !important;
+  }
+
+  .af-btn-primary,
+  .af-btn-gold-outline {
+    transition: none !important;
+  }
+}
