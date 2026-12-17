@@ -3,25 +3,21 @@ import { DrawResult } from "@/components/draw-result";
 import { PortraitStage } from "@/components/portrait-stage";
 import { Reveal } from "@/components/reveal";
 import { AdSlot, Container } from "@/components/ui";
-import { SampleNotice } from "@/components/editorial";
 import {
   articles,
   draws,
   faqs,
   guides,
-  latestAnnouncedDraw,
   news,
   profile,
-  sampleNotice,
-  upcomingDraw,
 } from "@/lib/content";
 import { getFeedStories } from "@/lib/feed";
+import { getLatestLottery } from "@/lib/lottery";
 import { formatThaiDate, visibleKicker } from "@/lib/format";
 import { site } from "@/lib/site";
 
 export default async function HomePage() {
-  const latest = latestAnnouncedDraw();
-  const nextDraw = upcomingDraw();
+  const official = await getLatestLottery();
   const leadGuide = guides[0];
   const feed = await getFeedStories();
   const stories = feed.length > 0 ? feed : news;
@@ -62,21 +58,13 @@ export default async function HomePage() {
                 ตรวจผลสลาก
               </Link>
             </div>
-            {nextDraw || latest ? (
-              <div className="rise-in delay-3 mt-8 grid gap-3 sm:grid-cols-2">
-                {nextDraw ? (
-                  <p className="hero-chip text-sm">
-                    <span className="block text-xs text-gold">งวดถัดไป</span>
-                    <span className="mt-1 block text-base text-ivory">{nextDraw.label}</span>
-                  </p>
-                ) : null}
-                {latest ? (
-                  <p className="hero-chip text-sm">
-                    <span className="block text-xs text-gold">ประกาศแล้ว</span>
-                    <span className="mt-1 block text-base text-ivory">{latest.label}</span>
-                  </p>
-                ) : null}
-              </div>
+            {official ? (
+              <p className="hero-chip rise-in delay-3 mt-8 text-sm">
+                <span className="block text-xs text-gold">ผลประกาศล่าสุด</span>
+                <span className="mt-1 block text-base text-ivory">
+                  {official.label} · รางวัลที่ 1 {official.prizes.first}
+                </span>
+              </p>
             ) : null}
           </div>
           <div className="order-1 lg:order-2 lg:col-span-5">
@@ -197,24 +185,23 @@ export default async function HomePage() {
               <p className="text-xs tracking-[0.22em] text-gold uppercase">ผลสลากกินแบ่งรัฐบาล</p>
               <h2
                 className="ink-sheen mt-2 text-3xl font-semibold"
-                data-name={latest ? `งวด ${latest.label}` : "ผลรางวัล"}
+                data-name={official ? `งวด ${official.label}` : "ผลรางวัล"}
               >
-                <span>{latest ? `งวด ${latest.label}` : "ผลรางวัล"}</span>
+                <span>{official ? `งวด ${official.label}` : "ผลรางวัล"}</span>
               </h2>
             </div>
             <Link href="/results" className="text-sm text-ruby underline underline-offset-4">
-              หน้าผลสลาก
+              ตรวจเลขกับผลจริง
             </Link>
           </div>
-          <div className="mt-6">
-            <SampleNotice text={sampleNotice} />
-          </div>
           </Reveal>
-          {latest?.prizes ? (
+          {official ? (
             <div className="mt-6">
-              <DrawResult prizes={latest.prizes} />
+              <DrawResult prizes={official.prizes} />
             </div>
-          ) : null}
+          ) : (
+            <p className="mt-6 text-sm text-charcoal/70">ยังดึงผลประกาศจากสำนักงานสลากกินแบ่งรัฐบาลไม่ได้</p>
+          )}
         </Container>
       </section>
 

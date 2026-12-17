@@ -93,6 +93,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <nav aria-label="ท้ายหน้า">
               <Link href="/guides">แนวทาง</Link>
               <Link href="/news">ข่าวสาร</Link>
+              <Link href="/results">ตรวจผล</Link>
               <Link href="/about">ประวัติ</Link>
               <Link href="/policy">นโยบายการเผยแพร่</Link>
             </nav>

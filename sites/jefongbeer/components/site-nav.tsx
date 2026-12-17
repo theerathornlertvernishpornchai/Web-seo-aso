@@ -7,6 +7,7 @@ const links = [
   { href: "/", label: "หน้าแรก" },
   { href: "/guides", label: "แนวทาง" },
   { href: "/news", label: "ข่าวสาร" },
+  { href: "/results", label: "ตรวจผล" },
   { href: "/about", label: "ประวัติ" },
 ];
 
