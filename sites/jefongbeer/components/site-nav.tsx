@@ -15,11 +15,10 @@ export function SiteNav() {
 
   return (
     <nav className="dock" aria-label="หลัก">
-      {links.map((link, index) => {
+      {links.map((link) => {
         const current = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
         return (
           <Link key={link.href} href={link.href} aria-current={current ? "page" : undefined}>
-            <span>{String(index + 1).padStart(2, "0")}</span>
             {link.label}
           </Link>
         );

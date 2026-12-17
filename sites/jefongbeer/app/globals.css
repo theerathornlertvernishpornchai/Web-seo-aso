@@ -97,21 +97,13 @@ a { color: inherit; }
 
 .dock a {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-width: 4.7rem;
-  padding: 0.25rem 0.85rem;
+  align-items: center;
+  padding: 0.55rem 0.95rem;
   border-left: 1px solid rgba(226, 182, 86, 0.35);
   color: inherit;
   text-decoration: none;
   font-size: 0.95rem;
   transition: transform 160ms ease, color 160ms ease;
-}
-
-.dock a span {
-  color: var(--gold);
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
 }
 
 .dock a:hover { transform: translateY(-3px); color: #f8e7b0; }
@@ -120,8 +112,6 @@ a { color: inherit; }
   color: #1a1408;
   background: linear-gradient(180deg, #f8e7b0, var(--gold));
 }
-
-.dock a[aria-current="page"] span { color: #6d4d10; }
 
 .stage {
   position: relative;
