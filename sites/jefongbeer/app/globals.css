@@ -397,6 +397,61 @@ a { color: inherit; }
 
 .sources { margin-top: 1.5rem; }
 
+.sponsor {
+  margin: 0.5rem 0 1.2rem;
+  padding: 0.7rem;
+  border-radius: 1rem;
+  background: #0d2240;
+  color: #f4f7fb;
+}
+
+.sponsor p {
+  margin: 0 0 0.45rem;
+  color: var(--gold);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+}
+
+.sponsor img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.6rem;
+}
+
+.sponsor-empty {
+  min-height: 92px;
+  border: 1px solid rgba(226, 182, 86, 0.45);
+}
+
+.sponsor-empty span { color: rgba(244, 247, 251, 0.72); font-size: 0.85rem; }
+
+.bio-open {
+  padding: 2.6rem 0 1.6rem;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(226, 182, 86, 0.2), transparent 28%),
+    #10243f;
+  color: var(--ink);
+}
+
+.bio-open h1 { margin: 0.3rem 0 0.5rem; font-size: clamp(2rem, 4vw, 3rem); }
+
+.bio-open p { max-width: 40rem; line-height: 1.75; color: rgba(244, 247, 251, 0.86); }
+
+.bio-band { padding: 1.6rem 0; }
+
+.bio-band-ice { background: #e7eef6; color: var(--text); }
+
+.bio-band-navy { background: #16365c; color: #f4f7fb; }
+
+.bio-chapter h2 { margin: 0.2rem 0 0.45rem; font-size: 1.45rem; }
+
+.bio-chapter p { max-width: 42rem; line-height: 1.75; }
+
+.bio-band-navy a { color: #f8e7b0; }
+
+.bio-band-ice a { color: #1d4e86; }
+
 .site-foot {
   margin-top: auto;
   padding: 2rem 0 1.6rem;

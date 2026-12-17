@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { AdSlot } from "@/components/ad-slot";
 import { getFeedStories } from "@/lib/feed";
 import { formatThaiDate } from "@/lib/format";
 import { site } from "@/lib/site";
@@ -20,6 +21,7 @@ export default async function NewsPage() {
         <h1>ข่าวทั้งหมด</h1>
         <p>รายการจากฟีด News Intake ของเจ๊ฟองเบียร์ เรียงจากเรื่องล่าสุด</p>
       </header>
+      <AdSlot slot="news-inline" />
       {stories.length === 0 ? (
         <p className="empty">ยังไม่มีข่าวจากฟีด</p>
       ) : (

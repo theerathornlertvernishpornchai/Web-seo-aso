@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AdSlot } from "@/components/ad-slot";
 import { FoamStage } from "@/components/foam-stage";
 import { getFeedStories } from "@/lib/feed";
 import { formatThaiDate } from "@/lib/format";
@@ -27,6 +28,12 @@ export default async function HomePage() {
             </p>
           </div>
           <FoamStage />
+        </div>
+      </section>
+
+      <section className="band">
+        <div className="shell">
+          <AdSlot slot="home-leaderboard" />
         </div>
       </section>
 

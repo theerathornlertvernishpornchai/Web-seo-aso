@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AdSlot } from "@/components/ad-slot";
 import { guides } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export default function GuidesPage() {
         <h1>แนวทางที่บันทึกไว้</h1>
         <p>หน้านี้เก็บสิ่งที่สำนักข่าวรายงานว่าเผยแพร่ในชื่อเจ๊ฟองเบียร์ ไม่ใช่ผลรางวัลและไม่ใช่คำแนะนำให้ซื้อสลาก</p>
       </header>
+      <AdSlot slot="guides-top" />
       <div className="rail">
         {guides.map((item) => (
           <article key={item.draw} className="guide-card">
