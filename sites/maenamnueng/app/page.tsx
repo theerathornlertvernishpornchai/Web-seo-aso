@@ -16,7 +16,7 @@ import {
   upcomingDraw,
 } from "@/lib/content";
 import { getFeedStories } from "@/lib/feed";
-import { formatThaiDate } from "@/lib/format";
+import { formatThaiDate, visibleKicker } from "@/lib/format";
 import { site } from "@/lib/site";
 
 export default async function HomePage() {
@@ -111,7 +111,9 @@ export default async function HomePage() {
           </div>
           <hr className="section-rule" />
           <article className="mt-6">
-            <p className="text-xs tracking-[0.18em] text-gold uppercase">{leadNews.kicker}</p>
+            {visibleKicker(leadNews.kicker) ? (
+              <p className="text-xs tracking-[0.18em] text-gold uppercase">{visibleKicker(leadNews.kicker)}</p>
+            ) : null}
             <h3 className="mt-2 text-3xl leading-snug font-semibold text-charcoal">
               <Link href={`/news/${leadNews.slug}`} className="hover:text-ruby">
                 {leadNews.title}
@@ -128,8 +130,10 @@ export default async function HomePage() {
                   {formatThaiDate(item.publishedAt)}
                 </time>
                 <div>
-                  <p className="text-xs tracking-[0.16em] text-gold uppercase">{item.kicker}</p>
-                  <Link href={`/news/${item.slug}`} className="mt-1 block text-lg leading-7 hover:text-ruby">
+                  {visibleKicker(item.kicker) ? (
+                    <p className="text-xs tracking-[0.16em] text-gold uppercase">{visibleKicker(item.kicker)}</p>
+                  ) : null}
+                  <Link href={`/news/${item.slug}`} className="block text-lg leading-7 hover:text-ruby">
                     {item.title}
                   </Link>
                 </div>

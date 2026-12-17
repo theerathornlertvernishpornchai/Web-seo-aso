@@ -13,6 +13,10 @@ const thaiMonths = [
   "ธ.ค.",
 ];
 
+export function visibleKicker(kicker: string): string {
+  return /^hauy-\d+$/i.test(kicker.trim()) ? "" : kicker.trim();
+}
+
 export function formatThaiDate(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;

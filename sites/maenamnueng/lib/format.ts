@@ -14,3 +14,7 @@ export function formatThaiDate(isoDate: string) {
   if (Number.isNaN(date.getTime())) return raw;
   return dateFormatter.format(date);
 }
+
+export function visibleKicker(kicker: string): string {
+  return /^hauy-\d+$/i.test(kicker.trim()) ? "" : kicker.trim();
+}

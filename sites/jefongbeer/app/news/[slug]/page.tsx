@@ -29,7 +29,7 @@ export default async function NewsDetailPage({ params }: Props) {
           <Link href="/news">← ข่าวทั้งหมด</Link>
         </p>
         <p className="meta">
-          {item.kicker} · {formatThaiDate(item.publishedAt)}
+          {formatThaiDate(item.publishedAt)}
         </p>
         <h1>{item.title}</h1>
         {item.images[0] ? (

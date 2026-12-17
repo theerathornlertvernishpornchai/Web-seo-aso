@@ -3,7 +3,7 @@ import { AdSlot, Container } from "@/components/ui";
 import { Breadcrumbs, PageIntro } from "@/components/editorial";
 import { news } from "@/lib/content";
 import { getFeedStories } from "@/lib/feed";
-import { formatThaiDate } from "@/lib/format";
+import { formatThaiDate, visibleKicker } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -28,7 +28,9 @@ export default async function NewsPage() {
         />
       </div>
       <article className="mt-10 border-t border-burgundy pt-8">
-        <p className="text-xs tracking-[0.18em] text-gold uppercase">{lead.kicker}</p>
+        {visibleKicker(lead.kicker) ? (
+          <p className="text-xs tracking-[0.18em] text-gold uppercase">{visibleKicker(lead.kicker)}</p>
+        ) : null}
         <h2 className="mt-3 max-w-3xl text-3xl leading-snug font-semibold sm:text-4xl">
           <Link href={`/news/${lead.slug}`} className="hover:text-ruby">
             {lead.title}
@@ -44,8 +46,10 @@ export default async function NewsPage() {
               {formatThaiDate(item.publishedAt)}
             </time>
             <div>
-              <p className="text-xs tracking-[0.16em] text-gold uppercase">{item.kicker}</p>
-              <h2 className="mt-1 text-xl leading-8">
+              {visibleKicker(item.kicker) ? (
+                <p className="text-xs tracking-[0.16em] text-gold uppercase">{visibleKicker(item.kicker)}</p>
+              ) : null}
+              <h2 className="text-xl leading-8">
                 <Link href={`/news/${item.slug}`} className="hover:text-ruby">
                   {item.title}
                 </Link>

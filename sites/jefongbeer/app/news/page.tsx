@@ -19,21 +19,20 @@ export default async function NewsPage() {
       <header className="page-head">
         <p className="kicker">ข่าวสาร</p>
         <h1>ข่าวทั้งหมด</h1>
-        <p>รายการจากฟีด News Intake ของเจ๊ฟองเบียร์ เรียงจากเรื่องล่าสุด</p>
+        <p>เรียงจากเรื่องล่าสุด แยกจากหน้าแนวทางเลข</p>
       </header>
       <AdSlot slot="news-inline" />
       {stories.length === 0 ? (
         <p className="empty">ยังไม่มีข่าวจากฟีด</p>
       ) : (
-        <ul className="news-list">
+        <ul className="story-stack">
           {stories.map((item) => (
             <li key={item.slug}>
               <time dateTime={item.publishedAt}>{formatThaiDate(item.publishedAt)}</time>
-              <div>
-                <p className="meta">{item.kicker}</p>
+              <h2>
                 <Link href={`/news/${item.slug}`}>{item.title}</Link>
-                <p className="summary">{item.summary}</p>
-              </div>
+              </h2>
+              <p>{item.summary}</p>
             </li>
           ))}
         </ul>

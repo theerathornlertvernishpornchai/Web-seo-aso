@@ -7,8 +7,6 @@ import { guides, principles, site } from "@/lib/site";
 
 export default async function HomePage() {
   const stories = await getFeedStories();
-  const lead = stories[0];
-  const rest = stories.slice(1, 4);
 
   return (
     <main>
@@ -78,38 +76,21 @@ export default async function HomePage() {
         <div className="shell">
           <div className="section-head">
             <p className="kicker">ข่าวล่าสุด</p>
-            <h2>จากฟีด News Intake</h2>
+            <h2>ความเคลื่อนไหว</h2>
             <Link href="/news">ดูข่าวทั้งหมด</Link>
           </div>
-          {lead ? (
-            <>
-              <article className="lead-card">
-                {lead.images[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={lead.images[0].url} alt="" className="lead-image" width={lead.images[0].width} height={lead.images[0].height} />
-                ) : null}
-                <div>
-                  <p className="meta">
-                    {lead.kicker} · {formatThaiDate(lead.publishedAt)}
-                  </p>
+          {stories.length > 0 ? (
+            <ul className="story-stack">
+              {stories.slice(0, 4).map((item) => (
+                <li key={item.slug}>
+                  <time dateTime={item.publishedAt}>{formatThaiDate(item.publishedAt)}</time>
                   <h3>
-                    <Link href={`/news/${lead.slug}`}>{lead.title}</Link>
+                    <Link href={`/news/${item.slug}`}>{item.title}</Link>
                   </h3>
-                  <p>{lead.summary}</p>
-                </div>
-              </article>
-              <ul className="news-list">
-                {rest.map((item) => (
-                  <li key={item.slug}>
-                    <time dateTime={item.publishedAt}>{formatThaiDate(item.publishedAt)}</time>
-                    <div>
-                      <p className="meta">{item.kicker}</p>
-                      <Link href={`/news/${item.slug}`}>{item.title}</Link>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </>
+                  <p>{item.summary}</p>
+                </li>
+              ))}
+            </ul>
           ) : (
             <p className="empty">ข่าวจากฟีดจะแสดงเมื่อเซิร์ฟเวอร์มีคีย์ของเจ๊ฟองเบียร์</p>
           )}

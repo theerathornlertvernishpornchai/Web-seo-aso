@@ -4,7 +4,7 @@ import { AdSlot, Container } from "@/components/ui";
 import { Breadcrumbs, JsonLd } from "@/components/editorial";
 import { getDraw, getNewsItem, news } from "@/lib/content";
 import { getFeedStory } from "@/lib/feed";
-import { formatThaiDate } from "@/lib/format";
+import { formatThaiDate, visibleKicker } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 import { absoluteUrl, site } from "@/lib/site";
 
@@ -62,11 +62,13 @@ export default async function NewsDetailPage({
         items={[
           { href: "/", label: "หน้าแรก" },
           { href: "/news", label: "ข่าวสาร" },
-          { label: item.kicker },
+          { label: visibleKicker(item.kicker) || "ข่าว" },
         ]}
       />
       <article className="mx-auto mt-8 max-w-3xl">
-        <p className="text-xs tracking-[0.2em] text-gold uppercase">{item.kicker}</p>
+        {visibleKicker(item.kicker) ? (
+          <p className="text-xs tracking-[0.2em] text-gold uppercase">{visibleKicker(item.kicker)}</p>
+        ) : null}
         <h1 className="mt-3 text-4xl leading-tight font-semibold text-burgundy">{item.title}</h1>
         <p className="mt-4 text-sm text-charcoal/60">
           เผยแพร่ {formatThaiDate(item.publishedAt)}
