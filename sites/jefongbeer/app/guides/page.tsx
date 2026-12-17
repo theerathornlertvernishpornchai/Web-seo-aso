@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { guides } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "แนวทางเลขที่บันทึกไว้",
+  description: "ชุดตัวเลขของเจ๊ฟองเบียร์ที่สำนักข่าวบันทึกไว้ พร้อมงวด วันที่ และแหล่งอ้างอิง",
+  alternates: { canonical: "/guides" },
+};
+
+export default function GuidesPage() {
+  return (
+    <main className="shell page">
+      <header className="page-head">
+        <p className="kicker">แนวทางเลข</p>
+        <h1>แนวทางที่บันทึกไว้</h1>
+        <p>หน้านี้เก็บสิ่งที่สำนักข่าวรายงานว่าเผยแพร่ในชื่อเจ๊ฟองเบียร์ ไม่ใช่ผลรางวัลและไม่ใช่คำแนะนำให้ซื้อสลาก</p>
+      </header>
+      <div className="rail">
+        {guides.map((item) => (
+          <article key={item.draw} className="guide-card">
+            <p className="meta">{item.published}</p>
+            <h2>{item.draw}</h2>
+            <p>{item.note}</p>
+            <ul>
+              {item.chips.map((chip) => (
+                <li key={chip}>{chip}</li>
+              ))}
+            </ul>
+            <p>
+              <a href={item.href} rel="noopener noreferrer">
+                {item.source}
+              </a>
+            </p>
+          </article>
+        ))}
+      </div>
+    </main>
+  );
+}

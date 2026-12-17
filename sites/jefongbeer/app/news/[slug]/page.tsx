@@ -9,7 +9,7 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const item = await getFeedStory(slug).catch(() => null);
+  const item = await getFeedStory(slug);
   if (!item) return { title: site.name };
   return {
     title: `${item.title} | ${site.name}`,
@@ -19,12 +19,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function NewsDetailPage({ params }: Props) {
   const { slug } = await params;
-  const item = await getFeedStory(slug).catch(() => null);
+  const item = await getFeedStory(slug);
   if (!item) notFound();
 
   return (
-    <main className="news-panel">
-      <article className="news-panel-inner article">
+    <main className="shell page">
+      <article className="article">
         <p className="nav-links">
           <Link href="/news">← ข่าวทั้งหมด</Link>
         </p>
