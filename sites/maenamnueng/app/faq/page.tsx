@@ -36,7 +36,7 @@ export default function FaqPage() {
       </div>
       <div className="mt-10 divide-y divide-gold/40 border-y border-gold/40">
         {faqs.map((item) => (
-          <details key={item.question} className="group py-5" open>
+          <details key={item.question} className="group py-5">
             <summary className="cursor-pointer text-lg font-medium text-burgundy">
               {item.question}
             </summary>

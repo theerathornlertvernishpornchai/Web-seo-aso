@@ -1,6 +1,5 @@
 import { articles, draws, faqs, guides, news } from "./content";
 import { getFeedStories } from "./feed";
-import { formatThaiDate } from "./format";
 
 export type SearchHit = {
   href: string;
@@ -64,7 +63,7 @@ function buildIndex(): SearchHit[] {
       href: `/archive/${item.id}`,
       kind: "งวด",
       title: `งวด ${item.label}`,
-      excerpt: `ข้อมูลย้อนหลัง ${formatThaiDate(item.date)} ${item.prizes ? `รางวัลที่ 1 ${item.prizes.first} เลขท้าย 2 ตัว ${item.prizes.back2}` : "รอประกาศผล"}`,
+      excerpt: `ข้อมูลย้อนหลัง ${item.label} ผลรางวัลอยู่ที่หน้าผลสลาก`,
     })),
   ];
 }

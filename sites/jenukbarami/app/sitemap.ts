@@ -7,6 +7,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/guides",
     "/news",
     "/results",
+    "/archive",
+    "/faq",
     "/about",
     "/policy",
     "/app",

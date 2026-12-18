@@ -9,13 +9,22 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "ข่าวสารและความเคลื่อนไหว",
   description:
-    "ข่าวสารและความเคลื่อนไหวล่าสุดของแม่น้ำหนึ่ง ปฏิทินงวดสลากกินแบ่งรัฐบาล และบันทึกของกองบรรณาธิการ",
+    "ติดตามข่าวสารและความเคลื่อนไหวล่าสุดเกี่ยวกับแม่น้ำหนึ่ง ปฏิทินประกาศผลสลากกินแบ่งรัฐบาล และอัปเดตจากแหล่งข่าวที่ตรวจสอบได้",
   path: "/news",
 });
 
-export default async function NewsPage() {
+type Props = { searchParams: Promise<{ page?: string }> };
+
+export default async function NewsPage({ searchParams }: Props) {
+  const query = await searchParams;
+  const page = Math.max(1, Number(query.page) || 1);
+  const pageSize = 10;
   const feed = await getFeedStories();
-  const [lead, ...rest] = feed.length > 0 ? feed : news;
+  const all = feed.length > 0 ? feed : news;
+  const start = (page - 1) * pageSize;
+  const visible = all.slice(start, start + pageSize);
+  const [lead, ...rest] = visible;
+  const pages = Math.ceil(all.length / pageSize);
 
   return (
     <Container className="pb-12 sm:pb-16">
@@ -27,6 +36,10 @@ export default async function NewsPage() {
           lede="รวมความเคลื่อนไหวที่เกี่ยวกับงวด ปฏิทินประกาศผล และวิธีที่คลังข้อมูลถูกปรับปรุง แยกจากหน้าแนวทางเลขและหน้าผลรางวัล"
         />
       </div>
+      {!lead ? (
+        <p className="mt-10">ไม่มีข่าวในหน้านี้</p>
+      ) : (
+      <>
       <article className="mt-10 border-t border-burgundy pt-8">
         {visibleKicker(lead.kicker) ? (
           <p className="text-xs tracking-[0.18em] text-gold uppercase">{visibleKicker(lead.kicker)}</p>
@@ -59,6 +72,17 @@ export default async function NewsPage() {
           </li>
         ))}
       </ul>
+      </>
+      )}
+      {pages > 1 ? (
+        <nav className="mt-6 flex gap-4 text-sm" aria-label="หน้าข่าว">
+          {page > 1 ? <Link href={page === 2 ? "/news" : `/news?page=${page - 1}`}>หน้าก่อน</Link> : null}
+          <span>
+            หน้า {page} จาก {pages}
+          </span>
+          {page < pages ? <Link href={`/news?page=${page + 1}`}>หน้าถัดไป</Link> : null}
+        </nav>
+      ) : null}
       <div className="mt-8">
         <AdSlot slot="news-inline" size="inline" />
       </div>

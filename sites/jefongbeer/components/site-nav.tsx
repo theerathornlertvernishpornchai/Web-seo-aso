@@ -8,6 +8,7 @@ const links = [
   { href: "/guides", label: "แนวทาง" },
   { href: "/news", label: "ข่าวสาร" },
   { href: "/results", label: "ตรวจผล" },
+  { href: "/archive", label: "ย้อนหลัง" },
   { href: "/about", label: "ประวัติ" },
 ];
 

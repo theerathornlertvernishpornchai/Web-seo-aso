@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot, Container } from "@/components/ui";
-import { Breadcrumbs, JsonLd, SampleNotice } from "@/components/editorial";
-import { getDraw, getGuide, guides, sampleNotice } from "@/lib/content";
+import { Breadcrumbs, JsonLd } from "@/components/editorial";
+import { getDraw, getGuide, guides } from "@/lib/content";
 import { formatThaiDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 import { absoluteUrl, site } from "@/lib/site";
@@ -67,9 +67,7 @@ export default async function GuideDetailPage({
           </p>
           <h1 className="mt-3 text-4xl leading-tight font-semibold text-burgundy">{guide.title}</h1>
           <p className="mt-4 text-lg leading-8 text-charcoal/80">{guide.summary}</p>
-          <div className="mt-6">
-            <SampleNotice text={sampleNotice} />
-          </div>
+          {guide.twoDigit.length > 0 || guide.threeDigit.length > 0 ? (
           <dl className="mt-6 grid gap-4 sm:grid-cols-2">
             <div className="bg-burgundy px-5 py-6 text-ivory">
               <dt className="text-xs tracking-[0.16em] text-gold uppercase">เลขท้าย 2 ตัว</dt>
@@ -82,6 +80,7 @@ export default async function GuideDetailPage({
               </dd>
             </div>
           </dl>
+          ) : null}
           <div className="mt-8 space-y-5 leading-8">
             {guide.body.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>

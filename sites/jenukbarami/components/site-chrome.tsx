@@ -24,6 +24,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/guides">แนวทาง</Link>
             <Link href="/news">ข่าวสาร</Link>
             <Link href="/results">ตรวจผล</Link>
+            <Link href="/archive">ย้อนหลัง</Link>
             <Link href="/about">ประวัติ</Link>
           </nav>
         </div>
@@ -39,6 +40,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
             <Link href="/guides">แนวทาง</Link>
             <Link href="/news">ข่าวสาร</Link>
             <Link href="/results">ตรวจผล</Link>
+            <Link href="/archive">ย้อนหลัง</Link>
             <Link href="/about">ประวัติ</Link>
             <Link href="/policy">นโยบายการเผยแพร่</Link>
           </nav>

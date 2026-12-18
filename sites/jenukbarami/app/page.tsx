@@ -2,11 +2,13 @@ import Link from "next/link";
 import { AdSlot } from "@/components/ad-slot";
 import { PortraitCard } from "@/components/portrait-card";
 import { getFeedStories } from "@/lib/feed";
+import { getLatestLottery } from "@/lib/lottery";
 import { formatThaiDate } from "@/lib/format";
 import { guides, principles, site } from "@/lib/site";
 
 export default async function HomePage() {
   const stories = await getFeedStories();
+  const official = await getLatestLottery();
 
   return (
     <main>
@@ -24,8 +26,32 @@ export default async function HomePage() {
               <Link href="/news" className="btn line">
                 อ่านข่าวจากฟีด
               </Link>
+              <a href="#latest-results" className="btn line">
+                ผลหวยล่าสุด
+              </a>
             </p>
           </div>
+        </div>
+      </section>
+
+      <section id="latest-results" className="band band-white">
+        <div className="shell">
+          <p className="kicker">ผลประกาศล่าสุด</p>
+          {official ? (
+            <>
+              <h2>งวด {official.label}</h2>
+              <p className="leaf-first">{official.prizes.first}</p>
+              <p>
+                ท้าย 2 ตัว {official.prizes.back2} · หน้า 3 ตัว {official.prizes.front3.join(" ")} · ท้าย 3 ตัว{" "}
+                {official.prizes.back3.join(" ")}
+              </p>
+              <p className="stage-links">
+                <Link href="/results">ตรวจเลขกับผลนี้</Link>
+              </p>
+            </>
+          ) : (
+            <p>ยังดึงผลประกาศจากสำนักงานสลากกินแบ่งรัฐบาลไม่ได้</p>
+          )}
         </div>
       </section>
 

@@ -47,8 +47,8 @@ export default async function ResultsPage({ searchParams }: Props) {
           <input name="m" defaultValue={query.m ?? ""} inputMode="numeric" placeholder="12" className="border border-gold/60 bg-white px-3 py-2" />
         </label>
         <label className="grid gap-1 text-sm">
-          ปี ค.ศ.
-          <input name="y" defaultValue={query.y ?? ""} inputMode="numeric" placeholder="2026" className="border border-gold/60 bg-white px-3 py-2" />
+          ปี ค.ศ. หรือ พ.ศ.
+          <input name="y" defaultValue={query.y ?? ""} inputMode="numeric" placeholder="2569" className="border border-gold/60 bg-white px-3 py-2" />
         </label>
         <button className="btn-gold" type="submit">
           ตรวจ

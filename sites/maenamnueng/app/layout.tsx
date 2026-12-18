@@ -73,8 +73,8 @@ const structuredData = {
     },
     {
       "@type": "Person",
-      name: site.name,
-      alternateName: site.nameEn,
+      name: "ภิรดา ธนโชติจินดา",
+      alternateName: [site.name, site.nameEn],
       description: site.description,
       image: absoluteUrl(site.portrait),
       url: site.url,

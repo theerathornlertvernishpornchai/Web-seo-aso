@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AdSlot, Container } from "@/components/ui";
 import { Breadcrumbs, JsonLd } from "@/components/editorial";
 import { getDraw, getNewsItem, news } from "@/lib/content";
-import { getFeedStory } from "@/lib/feed";
+import { getFeedStories, getFeedStory } from "@/lib/feed";
 import { formatThaiDate, visibleKicker } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 import { absoluteUrl, site } from "@/lib/site";
@@ -40,6 +40,7 @@ export default async function NewsDetailPage({
   const draw = "drawId" in item && item.drawId ? getDraw(item.drawId) : undefined;
   const images = "images" in item ? item.images : [];
   const sources = "sources" in item ? item.sources : [];
+  const related = (await getFeedStories()).filter((story) => story.slug !== item.slug).slice(0, 3);
 
   return (
     <Container className="pb-12 sm:pb-16">
@@ -121,6 +122,20 @@ export default async function NewsDetailPage({
               {draw.label}
             </Link>
           </p>
+        ) : null}
+        {related.length > 0 ? (
+          <section className="mt-10 border-t border-gold pt-4">
+            <h2 className="text-lg font-semibold text-burgundy">ข่าวที่เกี่ยวข้อง</h2>
+            <ul className="mt-3 space-y-2">
+              {related.map((story) => (
+                <li key={story.slug}>
+                  <Link href={`/news/${story.slug}`} className="text-ruby underline underline-offset-4">
+                    {story.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
       </article>
     </Container>

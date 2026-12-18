@@ -163,7 +163,7 @@ export function SiteHeader() {
   }, [open]);
 
   const menu = open ? (
-    <div id="mobile-menu" style={{ top: headerHeight }} className="mobile-menu xl:hidden">
+    <div id="mobile-menu" style={{ top: headerHeight }} className="mobile-menu lg:hidden">
       <SearchForm id="mobile-search" />
       <nav aria-label="มือถือ" className="mobile-nav">
         {nav.map((item) => (
@@ -205,7 +205,7 @@ export function SiteHeader() {
             <BrandMark />
           </Link>
 
-          <nav aria-label="หลัก" className="site-nav hidden items-center xl:flex">
+          <nav aria-label="หลัก" className="site-nav hidden items-center lg:flex">
             {nav.map((item) => (
               <Link
                 key={item.href}

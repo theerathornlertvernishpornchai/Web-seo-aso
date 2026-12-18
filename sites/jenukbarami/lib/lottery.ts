@@ -112,12 +112,32 @@ export function getLatestLottery() {
   return postLottery(LATEST_URL);
 }
 
+export function civilYear(year: string) {
+  const value = Number(year);
+  if (!Number.isFinite(value)) return year;
+  return value > 2400 ? String(value - 543) : String(value);
+}
+
 export function getLotteryByDate(day: string, month: string, year: string) {
   return postLottery(BY_DATE_URL, {
     date: day.padStart(2, "0"),
     month: month.padStart(2, "0"),
-    year,
+    year: civilYear(year),
   });
+}
+
+const recentDates = [
+  ["17", "12", "2026"],
+  ["01", "12", "2026"],
+  ["16", "11", "2026"],
+  ["01", "11", "2026"],
+  ["16", "10", "2026"],
+  ["01", "10", "2026"],
+] as const;
+
+export async function getRecentDraws() {
+  const found = await Promise.all(recentDates.map(([day, month, year]) => getLotteryByDate(day, month, year)));
+  return found.filter((draw): draw is LotteryDraw => Boolean(draw));
 }
 
 export function checkTicket(ticket: string, draw: LotteryDraw): TicketHit[] {

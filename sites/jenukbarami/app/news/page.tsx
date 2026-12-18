@@ -10,8 +10,14 @@ export const metadata: Metadata = {
   description: `ข่าวสารล่าสุดของ${site.name}`,
 };
 
-export default async function NewsPage() {
-  const stories = await getFeedStories();
+type Props = { searchParams: Promise<{ page?: string }> };
+
+export default async function NewsPage({ searchParams }: Props) {
+  const page = Math.max(1, Number((await searchParams).page) || 1);
+  const pageSize = 10;
+  const all = await getFeedStories();
+  const stories = all.slice((page - 1) * pageSize, page * pageSize);
+  const pages = Math.ceil(all.length / pageSize);
 
   return (
     <main className="shell page">
@@ -36,6 +42,15 @@ export default async function NewsPage() {
           ))}
         </ul>
       )}
+      {pages > 1 ? (
+        <nav className="stage-links" aria-label="หน้าข่าว">
+          {page > 1 ? <Link href={page === 2 ? "/news" : `/news?page=${page - 1}`}>หน้าก่อน</Link> : null}
+          <span>
+            หน้า {page} จาก {pages}
+          </span>
+          {page < pages ? <Link href={`/news?page=${page + 1}`}>หน้าถัดไป</Link> : null}
+        </nav>
+      ) : null}
     </main>
   );
 }

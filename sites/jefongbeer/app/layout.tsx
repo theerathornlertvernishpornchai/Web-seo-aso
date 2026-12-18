@@ -15,7 +15,7 @@ const plex = IBM_Plex_Sans_Thai({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | ข่าวและแนวทางเลข`,
+    default: `${site.name} | ข่าว แนวทางเลข และผลสลาก`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
@@ -94,6 +94,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               <Link href="/guides">แนวทาง</Link>
               <Link href="/news">ข่าวสาร</Link>
               <Link href="/results">ตรวจผล</Link>
+              <Link href="/archive">ย้อนหลัง</Link>
               <Link href="/about">ประวัติ</Link>
               <Link href="/policy">นโยบายการเผยแพร่</Link>
             </nav>

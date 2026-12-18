@@ -584,7 +584,7 @@ a { color: inherit; }
   .mast-board { align-items: stretch; flex-direction: column; transform: none; }
   .dock {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     width: 100%;
   }
   .dock a {

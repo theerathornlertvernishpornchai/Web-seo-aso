@@ -2,15 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot, Container } from "@/components/ui";
 import { DrawResult } from "@/components/draw-result";
-import { Breadcrumbs, SampleNotice } from "@/components/editorial";
-import {
-  draws,
-  getDraw,
-  getGuidesForDraw,
-  getStoriesForDraw,
-  sampleNotice,
-} from "@/lib/content";
+import { Breadcrumbs } from "@/components/editorial";
+import { draws, getDraw, getGuidesForDraw, getStoriesForDraw } from "@/lib/content";
 import { formatThaiDate } from "@/lib/format";
+import { getLotteryByDate } from "@/lib/lottery";
 import { pageMetadata } from "@/lib/seo";
 
 export function generateStaticParams() {
@@ -40,6 +35,10 @@ export default async function DrawPage({
   const { draw: id } = await params;
   const draw = getDraw(id);
   if (!draw) notFound();
+  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(draw.id);
+  const official = parts
+    ? await getLotteryByDate(parts[3], parts[2], String(Number(parts[1]) - 543))
+    : null;
   const guideList = getGuidesForDraw(draw.id);
   const stories = getStoriesForDraw(draw.id);
 
@@ -57,22 +56,24 @@ export default async function DrawPage({
         <h1 className="mt-3 text-4xl font-semibold text-burgundy sm:text-5xl">{draw.label}</h1>
         <p className="mt-4 leading-8 text-charcoal/80">
           วันที่งวด {formatThaiDate(draw.date)} ·{" "}
-          {draw.status === "announced" ? "มีผลตัวอย่างในคลัง" : "ยังไม่ถึงวันประกาศผล"}
+          {official ? "มีประกาศทางการ" : "ไม่มีประกาศของวันนี้ใน API"}
         </p>
       </header>
-      <div className="mt-8">
-        <SampleNotice text={sampleNotice} />
-      </div>
 
       <section className="mt-8">
         <h2 className="text-2xl font-semibold text-burgundy">ผลรางวัล</h2>
-        {draw.prizes ? (
+        {official ? (
           <div className="mt-4">
-            <DrawResult prizes={draw.prizes} />
+            <DrawResult prizes={official.prizes} />
+            {official.pdfUrl ? (
+              <a className="mt-4 inline-block text-sm text-ruby underline underline-offset-4" href={official.pdfUrl}>
+                ไฟล์ประกาศ
+              </a>
+            ) : null}
           </div>
         ) : (
           <p className="mt-4 border border-gold/50 px-4 py-6 leading-7 text-charcoal/75">
-            งวดนี้ยังไม่มีผลในคลัง เมื่อถึงวันประกาศ ตัวเลขจะมาจากประกาศของสำนักงานสลากกินแบ่งรัฐบาล
+            วันที่นี้ไม่มีผลจากสำนักงานสลากกินแบ่งรัฐบาล งวดกลางเดือนธันวาคม 2569 เลื่อนไปประกาศวันที่ 17
           </p>
         )}
       </section>

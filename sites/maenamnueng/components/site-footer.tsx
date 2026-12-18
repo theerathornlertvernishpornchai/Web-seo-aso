@@ -48,7 +48,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-[1120px] px-5 py-4 text-xs text-ivory/50 sm:px-8">
-          © {site.name} · ข้อมูลตัวอย่างบนหน้าแนวทางเลขและผลสลากจะถูกแทนที่เมื่อเชื่อมแหล่งจริง
+          © {site.name} · ผลรางวัลยึดประกาศของสำนักงานสลากกินแบ่งรัฐบาล · ไม่รับแทงและไม่การันตีผล
         </p>
       </div>
     </footer>

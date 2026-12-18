@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AdSlot, Container } from "@/components/ui";
-import { Breadcrumbs, PageIntro, SampleNotice } from "@/components/editorial";
-import { getDraw, guides, sampleNotice } from "@/lib/content";
+import { Breadcrumbs, PageIntro } from "@/components/editorial";
+import { getDraw, guides } from "@/lib/content";
 import { formatThaiDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 
@@ -20,11 +20,8 @@ export default function GuidesPage() {
         <PageIntro
           eyebrow="แนวทางเลข"
           title="แนวทางเลขที่เคยเผยแพร่"
-          lede="แต่ละรายการคือบันทึกเลขที่ปรากฏในแหล่งสาธารณะก่อนวันออกรางวัล มีงวด วันที่ และแหล่งกำกับ เลขเหล่านี้ไม่ใช่คำรับรองผล"
+          lede="รายการที่ยังไม่มีแหล่งเผยแพร่จะไม่แสดงตัวเลข ผลรางวัลอยู่ที่หน้าผลสลากและใช้ประกาศทางการ"
         />
-      </div>
-      <div className="mt-8">
-        <SampleNotice text={sampleNotice} />
       </div>
       <ul className="mt-8 grid gap-5">
         {guides.map((guide) => {
@@ -41,6 +38,7 @@ export default function GuidesPage() {
                 </Link>
               </h2>
               <p className="mt-3 leading-7 text-charcoal/75">{guide.summary}</p>
+              {guide.twoDigit.length > 0 || guide.threeDigit.length > 0 ? (
               <dl className="mt-5 grid gap-4 sm:grid-cols-2">
                 <div>
                   <dt className="text-xs tracking-[0.14em] text-gold uppercase">เลขท้าย 2 ตัว</dt>
@@ -55,6 +53,7 @@ export default function GuidesPage() {
                   </dd>
                 </div>
               </dl>
+              ) : null}
               <p className="mt-4 text-sm text-charcoal/60">
                 {guide.sources.length} แหล่งอ้างอิง · {guide.sources[0]?.publisher}
               </p>

@@ -13,7 +13,7 @@ const anuphan = Anuphan({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | ข่าวและแนวทางเลข`,
+    default: `${site.name} | ข่าว แนวทางเลข และผลสลาก`,
     template: `%s | ${site.name}`,
   },
   description: site.description,

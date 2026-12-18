@@ -5,19 +5,30 @@ import { Reveal } from "@/components/reveal";
 import { AdSlot, Container } from "@/components/ui";
 import {
   articles,
-  draws,
   faqs,
   guides,
   news,
   profile,
 } from "@/lib/content";
 import { getFeedStories } from "@/lib/feed";
-import { getLatestLottery } from "@/lib/lottery";
+import { getLatestLottery, getRecentDraws } from "@/lib/lottery";
+import { pageMetadata } from "@/lib/seo";
 import { formatThaiDate, visibleKicker } from "@/lib/format";
 import { site } from "@/lib/site";
 
+export async function generateMetadata() {
+  const official = await getLatestLottery();
+  const when = official ? `งวด ${official.label}` : "งวดล่าสุด";
+  return pageMetadata({
+    title: `แนวทางเลข ข่าวสาร และผลสลาก ${when}`,
+    description: `อัปเดตข่าวสารแม่น้ำหนึ่งและผลสลากกินแบ่งรัฐบาล${official ? ` ${official.label}` : ""} จากประกาศทางการ พร้อมคลังข่าวที่ตรวจแหล่งได้`,
+    path: "/",
+  });
+}
+
 export default async function HomePage() {
   const official = await getLatestLottery();
+  const recent = await getRecentDraws();
   const leadGuide = guides[0];
   const feed = await getFeedStories();
   const stories = feed.length > 0 ? feed : news;
@@ -28,7 +39,7 @@ export default async function HomePage() {
       <section className="hero-stage">
         <div className="hero-orb hero-orb-a" aria-hidden />
         <div className="hero-orb hero-orb-b" aria-hidden />
-        <Container className="relative grid items-center gap-12 pt-8 pb-14 lg:grid-cols-12 lg:pt-10 lg:pb-16">
+        <Container className="relative grid items-center gap-8 pt-6 pb-8 lg:grid-cols-12 lg:pt-8 lg:pb-10">
           <div className="order-2 lg:order-1 lg:col-span-7">
             <p className="hero-kicker">
               <span className="sr-only">{site.nameEn.toUpperCase()}</span>
@@ -57,6 +68,9 @@ export default async function HomePage() {
               <Link href="/results" className="btn-line">
                 ตรวจผลสลาก
               </Link>
+              <a href="#latest-results" className="btn-line">
+                ผลหวยล่าสุด
+              </a>
             </div>
             {official ? (
               <p className="hero-chip rise-in delay-3 mt-8 text-sm">
@@ -112,7 +126,7 @@ export default async function HomePage() {
           </article>
           <hr className="section-rule mt-8" />
           <ul>
-            {stories.slice(1).map((item) => (
+            {stories.slice(1, 5).map((item) => (
               <li key={item.slug} className="story-row grid gap-2 border-b border-gold/30 px-2 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6">
                 <time className="text-sm text-charcoal/60" dateTime={item.publishedAt}>
                   {formatThaiDate(item.publishedAt)}
@@ -139,6 +153,7 @@ export default async function HomePage() {
               </Link>
             </h2>
             <p className="mt-3 text-sm leading-7 text-charcoal/75">{leadGuide.summary}</p>
+            {leadGuide.twoDigit.length > 0 || leadGuide.threeDigit.length > 0 ? (
             <div className="mt-5 grid gap-3">
               <div>
                 <p className="text-xs text-charcoal/50">เลขท้าย 2 ตัว</p>
@@ -163,6 +178,7 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
+            ) : null}
             <p className="mt-4 text-xs leading-6 text-charcoal/60">
               เผยแพร่ {formatThaiDate(leadGuide.publishedAt)} · {leadGuide.sources.length} แหล่งอ้างอิง
             </p>
@@ -182,7 +198,7 @@ export default async function HomePage() {
           <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs tracking-[0.22em] text-gold uppercase">ผลสลากกินแบ่งรัฐบาล</p>
+              <p id="latest-results" className="text-xs tracking-[0.22em] text-gold uppercase">ผลสลากกินแบ่งรัฐบาล</p>
               <h2
                 className="ink-sheen mt-2 text-3xl font-semibold"
                 data-name={official ? `งวด ${official.label}` : "ผลรางวัล"}
@@ -218,21 +234,21 @@ export default async function HomePage() {
         </div>
         </Reveal>
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {draws.map((draw, index) => (
-            <li key={draw.id}>
+          {recent.map((draw, index) => {
+            const [year, month, day] = draw.date.split("-");
+            const id = `${Number(year) + 543}-${month}-${day}`;
+            return (
+            <li key={draw.date}>
               <Reveal className="h-full" delay={index * 90}>
-              <Link href={`/archive/${draw.id}`} className="draw-card">
-                <p className="text-xs tracking-[0.16em] text-gold uppercase">
-                  {draw.status === "announced" ? "ประกาศแล้ว" : "รอประกาศ"}
-                </p>
+              <Link href={`/archive/${id}`} className="draw-card">
+                <p className="text-xs tracking-[0.16em] text-gold uppercase">ประกาศแล้ว</p>
                 <p className="mt-2 text-lg font-medium text-burgundy">{draw.label}</p>
-                <p className="mt-3 text-sm text-charcoal/70">
-                  {draw.prizes ? `รางวัลที่ 1 ${draw.prizes.first}` : "ยังไม่มีผลในคลัง"}
-                </p>
+                <p className="mt-3 text-sm text-charcoal/70">รางวัลที่ 1 {draw.prizes.first}</p>
               </Link>
               </Reveal>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </Container>
       </section>

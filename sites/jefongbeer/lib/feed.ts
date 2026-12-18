@@ -69,13 +69,31 @@ function readKey() {
   return "";
 }
 
+function isScrapedChrome(line: string) {
+  if (/หน้าแรก\s*>/.test(line) || /glitter/i.test(line)) return true;
+  const hits = ["เว็บบอร์ด", "ควิซ", "สีสัน", "ละคร", "กีฬา", "ดูดวง"].filter((word) => line.includes(word));
+  return hits.length >= 2;
+}
+
+function cleanCopy(value: string) {
+  return value
+    .replace(/หน้าแรก\s*>[^<\n]*/g, " ")
+    .replace(/\bhauy-\d+\b/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 function toStory(item: RawItem): FeedStory {
   const paragraphs = (item.body || "")
     .replace(/\r/g, "")
     .split(/\n+/)
-    .map((line) => line.trim())
-    .filter((line) => line && line !== ">" && line !== "หน้าหลัก");
-  const summary = (item.summary || paragraphs[0] || item.title).trim();
+    .map((line) => cleanCopy(line))
+    .filter((line) => line && line !== ">" && line !== "หน้าหลัก" && !isScrapedChrome(line));
+  const unique: string[] = [];
+  for (const line of paragraphs) {
+    if (unique.at(-1) !== line) unique.push(line);
+  }
+  const summary = cleanCopy(item.summary || unique[0] || item.title);
   return {
     slug: String(item.id),
     publishedAt: item.published_at,
@@ -83,7 +101,7 @@ function toStory(item: RawItem): FeedStory {
     kicker: item.category || "ข่าวสาร",
     title: item.title,
     summary,
-    body: paragraphs.length > 0 ? paragraphs : [summary],
+    body: unique.length > 0 ? unique : [summary],
     images: (item.images || [])
       .filter((image): image is RawImage & { url: string } => Boolean(image.url))
       .map((image) => ({ url: image.url, width: image.width, height: image.height })),
@@ -150,8 +168,16 @@ export async function getFeedStories(): Promise<FeedStory[]> {
       cursor = entry.nextCursor;
     }
 
-    listCache = { stories: collected, checkedAt: Date.now() };
-    return collected;
+    const uniqueStories: FeedStory[] = [];
+    const titles = new Set<string>();
+    for (const story of collected) {
+      const key = story.title.replace(/\s+/g, "").toLowerCase();
+      if (titles.has(key)) continue;
+      titles.add(key);
+      uniqueStories.push(story);
+    }
+    listCache = { stories: uniqueStories, checkedAt: Date.now() };
+    return uniqueStories;
   } catch {
     return listCache?.stories ?? [];
   }
