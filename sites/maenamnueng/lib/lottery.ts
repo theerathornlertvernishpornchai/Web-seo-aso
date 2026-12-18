@@ -3,6 +3,8 @@ import type { Prizes } from "@/lib/content";
 
 const LATEST_URL = "https://www.glo.or.th/api/lottery/getLatestLottery";
 const BY_DATE_URL = "https://www.glo.or.th/api/checking/getLotteryResult";
+const PERIODS_URL = "https://www.glo.or.th/api/lottery/getPeriodsByYear";
+const CHECK_URL = "https://www.glo.or.th/api/checking/getcheckLotteryResult";
 
 type PrizeNumber = { round?: number; value?: string };
 type PrizeGroup = { price?: string; number?: PrizeNumber[] };
@@ -130,6 +132,61 @@ const recentDates = [
 export async function getRecentDraws() {
   const found = await Promise.all(recentDates.map(([day, month, year]) => getLotteryByDate(day, month, year)));
   return found.filter((draw): draw is LotteryDraw => Boolean(draw));
+}
+
+export type DrawPeriod = { date: string; label: string };
+export type OfficialTicketResult = { number: string; won: boolean; rewards: string[] };
+
+async function postJson(url: string, body: unknown) {
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+      "User-Agent": "Mozilla/5.0",
+    },
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
+  if (!response.ok) return null;
+  return response.json();
+}
+
+export async function getDrawPeriods(year: string): Promise<DrawPeriod[]> {
+  const data = (await postJson(PERIODS_URL, { year: civilYear(year), type: "BLOCKED" })) as {
+    response?: { result?: { date?: string }[] };
+  } | null;
+  const seen = new Set<string>();
+  const periods: DrawPeriod[] = [];
+  for (const item of data?.response?.result ?? []) {
+    if (!item.date || seen.has(item.date)) continue;
+    seen.add(item.date);
+    const [civil, month, day] = item.date.split("-");
+    const monthName = thaiMonths[Number(month)] ?? "";
+    periods.push({
+      date: item.date,
+      label: `${Number(day)} ${monthName} ${Number(civil) + 543}`,
+    });
+  }
+  return periods;
+}
+
+export async function checkOfficialTickets(periodDate: string, numbers: string[]): Promise<OfficialTicketResult[] | null> {
+  const tickets = [...new Set(numbers.map((value) => value.replace(/\D/g, "")).filter((value) => /^\d{6}$/.test(value)))].slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(periodDate) || tickets.length === 0) return [];
+  const data = (await postJson(CHECK_URL, {
+    number: tickets.map((lottery_num) => ({ lottery_num })),
+    period_date: periodDate,
+  })) as {
+    response?: { result?: { number?: string; statusType?: number; status_data?: { reward?: string }[] }[] };
+  } | null;
+  const result = data?.response?.result;
+  if (!Array.isArray(result)) return null;
+  return result.map((item) => ({
+    number: String(item.number ?? ""),
+    won: item.statusType === 1,
+    rewards: (item.status_data ?? []).map((reward) => reward.reward ?? "").filter(Boolean),
+  }));
 }
 
 export function checkTicket(ticket: string, draw: LotteryDraw): TicketHit[] {

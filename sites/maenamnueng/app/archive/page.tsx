@@ -1,12 +1,13 @@
 import Link from "next/link";
+import { RewardSearch } from "@/components/reward-search";
 import { Container } from "@/components/ui";
 import { Breadcrumbs, PageIntro } from "@/components/editorial";
 import { getRecentDraws } from "@/lib/lottery";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "ข้อมูลย้อนหลังแยกตามงวด",
-  description: "ผลสลากกินแบ่งรัฐบาลย้อนหลังจากประกาศของสำนักงานสลากกินแบ่งรัฐบาล แยกตามวันที่งวด",
+  title: "ตรวจผลรางวัลย้อนหลัง",
+  description: "ตรวจเลขสลากย้อนหลังกับงวดที่สำนักงานสลากกินแบ่งรัฐบาลประกาศ เลือกปีและวันที่งวดได้",
   path: "/archive",
 });
 
@@ -19,9 +20,12 @@ export default async function ArchivePage() {
       <div className="mt-8">
         <PageIntro
           eyebrow="ประกาศทางการ"
-          title="ข้อมูลย้อนหลังแยกตามงวด"
-          lede="แต่ละแถวคือผลที่ API ของสำนักงานสลากกินแบ่งรัฐบาลส่งกลับมา วันที่งวดไม่ได้มาจากตัวเลขตัวอย่าง"
+          title="ตรวจผลรางวัลย้อนหลัง"
+          lede="เลือกปีและงวด แล้วกรอกเลขสลาก 6 หลักได้ครั้งละ 6 ใบ ผลตรวจมาจากระบบตรวจรางวัลของสำนักงานสลากกินแบ่งรัฐบาล"
         />
+      </div>
+      <div className="mt-8">
+        <RewardSearch />
       </div>
       {draws.length === 0 ? (
         <p className="mt-8">ยังดึงผลย้อนหลังจากสำนักงานสลากไม่ได้</p>

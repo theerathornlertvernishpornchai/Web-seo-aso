@@ -80,7 +80,7 @@ export default function AboutPage() {
           </figcaption>
         </figure>
         <div>
-          <PageIntro eyebrow="สำนักข่าวบันทึกไว้" title="ภิรดา ธนโชติจินดา" lede={profile.summary} />
+          <PageIntro eyebrow="ประวัติแม่น้ำหนึ่ง" title="ภิรดา ธนโชติจินดา" lede={profile.summary} />
           <dl className="mt-8 grid gap-4 sm:grid-cols-2">
             {facts.map((item) => (
               <div key={item.label} className="border-t border-gold pt-3">
