@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { DrawResult } from "@/components/draw-result";
 import { PortraitStage } from "@/components/portrait-stage";
 import { Reveal } from "@/components/reveal";
@@ -26,16 +27,8 @@ export async function generateMetadata() {
   });
 }
 
-export default async function HomePage() {
-  const official = await getLatestLottery();
-  const recent = await getRecentDraws();
-  const leadGuide = guides[0];
-  const feed = await getFeedStories();
-  const stories = feed.length > 0 ? feed : news;
-  const leadNews = stories[0];
-
+function HomeHero() {
   return (
-    <>
       <section className="hero-stage">
         <div className="hero-orb hero-orb-a" aria-hidden />
         <div className="hero-orb hero-orb-b" aria-hidden />
@@ -72,14 +65,9 @@ export default async function HomePage() {
                 ผลหวยล่าสุด
               </a>
             </div>
-            {official ? (
-              <p className="hero-chip rise-in delay-3 mt-8 text-sm">
-                <span className="block text-xs text-gold">ผลประกาศล่าสุด</span>
-                <span className="mt-1 block text-base text-ivory">
-                  {official.label} · รางวัลที่ 1 {official.prizes.first}
-                </span>
-              </p>
-            ) : null}
+            <Suspense fallback={null}>
+              <HeroChip />
+            </Suspense>
           </div>
           <div className="order-1 lg:order-2 lg:col-span-5">
             <PortraitStage />
@@ -95,7 +83,32 @@ export default async function HomePage() {
           </svg>
         </div>
       </section>
+  );
+}
 
+async function HeroChip() {
+  const official = await getLatestLottery();
+  if (!official) return null;
+  return (
+    <p className="hero-chip rise-in delay-3 mt-8 text-sm">
+      <span className="block text-xs text-gold">ผลประกาศล่าสุด</span>
+      <span className="mt-1 block text-base text-ivory">
+        {official.label} · รางวัลที่ 1 {official.prizes.first}
+      </span>
+    </p>
+  );
+}
+
+async function HomeRest() {
+  const official = await getLatestLottery();
+  const recent = await getRecentDraws();
+  const leadGuide = guides[0];
+  const feed = await getFeedStories();
+  const stories = feed.length > 0 ? feed : news;
+  const leadNews = stories[0];
+
+  return (
+    <>
       <section className="border-b border-gold/30 bg-white">
         <Container className="py-6">
           <AdSlot slot="home-leaderboard" />
@@ -297,6 +310,17 @@ export default async function HomePage() {
       <Container className="py-8">
         <AdSlot slot="home-footer" size="inline" />
       </Container>
+    </>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <>
+      <HomeHero />
+      <Suspense fallback={null}>
+        <HomeRest />
+      </Suspense>
     </>
   );
 }

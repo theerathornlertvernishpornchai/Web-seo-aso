@@ -91,6 +91,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       >
         <JsonLd data={structuredData} />
         <SiteLoader />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "setTimeout(function(){var n=document.querySelector('.site-loader');if(n)n.remove();document.body.style.overflow='';},1300)",
+          }}
+        />
         <a
           href="#content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:bg-ivory focus:px-3 focus:py-2"

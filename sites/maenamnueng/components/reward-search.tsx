@@ -127,7 +127,8 @@ export function RewardSearch() {
       {results ? (
         <ul className="mt-5 divide-y divide-gold/40 border-y border-gold/40">
           {results.map((item) => (
-            <li key={item.number} className="py-3">
+            <li key={item.number} className={item.won ? "win-row" : "py-3"}>
+              {item.won ? <span className="win-badge">✓ ถูกรางวัล</span> : null}
               <p className="text-lg tracking-[0.2em]">{item.number}</p>
               <p className="text-sm">{item.won ? item.rewards.join(" · ") : "ไม่ถูกรางวัลในงวดนี้"}</p>
             </li>

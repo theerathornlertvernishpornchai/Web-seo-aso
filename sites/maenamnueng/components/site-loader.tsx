@@ -10,18 +10,9 @@ export function SiteLoader() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const hold = reduce ? 40 : 1750;
     const leave = reduce ? 40 : 680;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const restore = () => {
-      document.body.style.overflow = previous;
-    };
     const hide = window.setTimeout(() => setPhase("out"), hold);
-    const done = window.setTimeout(() => {
-      restore();
-      setPhase("off");
-    }, hold + leave);
+    const done = window.setTimeout(() => setPhase("off"), hold + leave);
     return () => {
-      restore();
       window.clearTimeout(hide);
       window.clearTimeout(done);
     };

@@ -41,7 +41,8 @@ function pair(list: string[]): [string, string] {
 }
 
 function toDraw(raw: RawResponse): LotteryDraw | null {
-  const body = raw.response;
+  const nested = (raw.response as { result?: RawResponse["response"] } | undefined)?.result;
+  const body = nested?.data ? nested : raw.response;
   const data = body?.data;
   const first = values(data?.first)[0];
   if (!body || !first) return null;
@@ -49,10 +50,17 @@ function toDraw(raw: RawResponse): LotteryDraw | null {
   const day = shown?.date ?? "";
   const monthIndex = Number(shown?.month ?? "0");
   const year = Number(shown?.year ?? "0");
+  const [isoYear, isoMonth, isoDay] = (body.date ?? "").split("-");
+  const label =
+    day && monthIndex && year
+      ? `${Number(day)} ${thaiMonths[monthIndex] ?? ""} ${year + 543}`
+      : isoYear && isoMonth && isoDay
+        ? `${Number(isoDay)} ${thaiMonths[Number(isoMonth)] ?? ""} ${Number(isoYear) + 543}`
+        : body.date ?? "";
   const n3 = body.n3;
   return {
     date: body.date ?? "",
-    label: day && monthIndex && year ? `${Number(day)} ${thaiMonths[monthIndex] ?? ""} ${year + 543}` : body.date ?? "",
+    label,
     pdfUrl: body.pdf_url,
     prizes: {
       first,
@@ -91,9 +99,14 @@ async function postLottery(url: string, body?: unknown): Promise<LotteryDraw | n
   try {
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "User-Agent": "Mozilla/5.0",
+      },
       body: body ? JSON.stringify(body) : undefined,
       cache: "no-store",
+      signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) return null;
     return toDraw((await response.json()) as RawResponse);
@@ -102,8 +115,15 @@ async function postLottery(url: string, body?: unknown): Promise<LotteryDraw | n
   }
 }
 
+let latestInflight: Promise<LotteryDraw | null> | null = null;
+
 export function getLatestLottery() {
-  return postLottery(LATEST_URL);
+  if (!latestInflight) {
+    latestInflight = postLottery(LATEST_URL).finally(() => {
+      latestInflight = null;
+    });
+  }
+  return latestInflight;
 }
 
 export function civilYear(year: string) {
@@ -134,6 +154,20 @@ export async function getRecentDraws() {
   return found.filter((draw): draw is LotteryDraw => Boolean(draw));
 }
 
+export function thaiMonthLabel(month: string) {
+  return thaiMonths[Number(month)] ?? "";
+}
+
+export async function getDrawsForDates(dates: string[]) {
+  const found = await Promise.all(
+    dates.map((iso) => {
+      const [year, month, day] = iso.split("-");
+      return year && month && day ? getLotteryByDate(day, month, year) : Promise.resolve(null);
+    }),
+  );
+  return found.filter((draw): draw is LotteryDraw => Boolean(draw));
+}
+
 export type DrawPeriod = { date: string; label: string };
 export type OfficialTicketResult = { number: string; won: boolean; rewards: string[] };
 
@@ -147,6 +181,7 @@ async function postJson(url: string, body: unknown) {
     },
     body: JSON.stringify(body),
     cache: "no-store",
+    signal: AbortSignal.timeout(8000),
   });
   if (!response.ok) return null;
   return response.json();

@@ -116,12 +116,10 @@ function Board({
   lead: ReactNode;
   children: ReactNode;
 }) {
-  const reduce = useReducedMotion();
-
   return (
     <motion.section
       className="prize-board"
-      initial={reduce ? "show" : "hidden"}
+      initial={false}
       whileInView="show"
       viewport={{ once: true, amount: 0.28 }}
       variants={boardMotion(delay)}

@@ -27,9 +27,11 @@ export default async function ArchivePage() {
       <div className="mt-8">
         <RewardSearch />
       </div>
-      {draws.length === 0 ? (
-        <p className="mt-8">ยังดึงผลย้อนหลังจากสำนักงานสลากไม่ได้</p>
-      ) : (
+      <Link href="/results" className="results-jump">
+        ดูผลสลาก
+        <span aria-hidden>›</span>
+      </Link>
+      {draws.length === 0 ? null : (
         <ul className="mt-8 divide-y divide-gold/40 border-y border-gold/40">
           {draws.map((draw) => {
             const [year, month, day] = draw.date.split("-");
