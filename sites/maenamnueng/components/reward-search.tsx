@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { CheckResults } from "@/components/check-results";
 
 type Period = { date: string; label: string };
 type TicketResult = { number: string; won: boolean; rewards: string[] };
@@ -124,17 +125,7 @@ export function RewardSearch() {
         {pending ? "กำลังตรวจ" : "ตรวจผลรางวัล"}
       </button>
       {error ? <p className="mt-4 text-sm text-ruby">{error}</p> : null}
-      {results ? (
-        <ul className="mt-5 divide-y divide-gold/40 border-y border-gold/40">
-          {results.map((item) => (
-            <li key={item.number} className={item.won ? "win-row" : "py-3"}>
-              {item.won ? <span className="win-badge">✓ ถูกรางวัล</span> : null}
-              <p className="text-lg tracking-[0.2em]">{item.number}</p>
-              <p className="text-sm">{item.won ? item.rewards.join(" · ") : "ไม่ถูกรางวัลในงวดนี้"}</p>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      {results ? <CheckResults rows={results} /> : null}
     </form>
   );
 }

@@ -1,3 +1,4 @@
+import { CheckResults } from "@/components/check-results";
 import { LotteryArchive } from "@/components/lottery-archive";
 import { LotteryStage } from "@/components/lottery-stage";
 import { MonthFilter, ResultsSearch } from "@/components/results-search";
@@ -61,18 +62,7 @@ export default async function ResultsPage({ searchParams }: Props) {
         />
       </div>
       <ResultsSearch years={years} year={requestedYear} periods={periods} date={selectedDate} ticket={ticket} />
-      {checked ? (
-        hits.length > 0 ? (
-          <p className="win-row">
-            <span className="win-badge">✓ ถูกรางวัล</span>
-            <span>
-              เลข {ticket} ตรง {hits.map((hit) => hit.prize).join(" และ ")}
-            </span>
-          </p>
-        ) : (
-          <p className="lotto-miss">เลข {ticket} ไม่ตรงรางวัลในช่องที่หน้านี้เทียบ</p>
-        )
-      ) : null}
+      {checked ? <CheckResults rows={[{ number: ticket, won: hits.length > 0, rewards: hits.map((hit) => hit.prize) }]} /> : null}
       {draw ? (
         <>
           <LotteryStage draw={draw} moreHref="#full-prizes" />
