@@ -7,6 +7,7 @@ const FEED_CATEGORY = process.env.NEWS_FEED_CATEGORY?.trim() || "";
 const PAGE_LIMIT = 20;
 const REVALIDATE_MS = 60_000;
 const MAX_PAGES = 50;
+const FEED_TIMEOUT_MS = 8_000;
 
 type RawImage = { url?: string; width?: number; height?: number };
 type RawSource = { source_name?: string; source_url?: string };
@@ -126,7 +127,11 @@ async function fetchPage(cursor: string | null, apiKey: string): Promise<PageEnt
   };
   if (cached?.etag) headers["If-None-Match"] = cached.etag;
 
-  const response = await fetch(url, { headers, cache: "no-store" });
+  const response = await fetch(url, {
+    headers,
+    cache: "no-store",
+    signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
+  });
   if (response.status === 304 && cached) {
     cached.checkedAt = Date.now();
     return cached;
@@ -146,14 +151,19 @@ async function fetchPage(cursor: string | null, apiKey: string): Promise<PageEnt
   return entry;
 }
 
-export async function getFeedStories(): Promise<FeedStory[]> {
+export type FeedLoadStatus = "ready" | "empty" | "error";
+
+export async function getFeedStoriesState(): Promise<{ stories: FeedStory[]; status: FeedLoadStatus }> {
   await connection();
   if (listCache && Date.now() - listCache.checkedAt < REVALIDATE_MS) {
-    return listCache.stories;
+    return { stories: listCache.stories, status: listCache.stories.length > 0 ? "ready" : "empty" };
   }
 
   const apiKey = readKey();
-  if (!apiKey) return listCache?.stories ?? [];
+  if (!apiKey) {
+    const stories = listCache?.stories ?? [];
+    return { stories, status: stories.length > 0 ? "ready" : "empty" };
+  }
 
   try {
     const collected: FeedStory[] = [];
@@ -177,10 +187,17 @@ export async function getFeedStories(): Promise<FeedStory[]> {
       uniqueStories.push(story);
     }
     listCache = { stories: uniqueStories, checkedAt: Date.now() };
-    return uniqueStories;
+    return { stories: uniqueStories, status: uniqueStories.length > 0 ? "ready" : "empty" };
   } catch {
-    return listCache?.stories ?? [];
+    const stories = listCache?.stories ?? [];
+    if (stories.length > 0) return { stories, status: "ready" };
+    return { stories: [], status: "error" };
   }
+}
+
+export async function getFeedStories(): Promise<FeedStory[]> {
+  const { stories } = await getFeedStoriesState();
+  return stories;
 }
 
 export async function getFeedStory(id: string): Promise<FeedStory | null> {
@@ -200,7 +217,11 @@ export async function getFeedStory(id: string): Promise<FeedStory | null> {
   if (cached?.etag) headers["If-None-Match"] = cached.etag;
 
   try {
-    const response = await fetch(`${FEED_BASE}/v1/stories/${id}`, { headers, cache: "no-store" });
+    const response = await fetch(`${FEED_BASE}/v1/stories/${id}`, {
+      headers,
+      cache: "no-store",
+      signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
+    });
     if (response.status === 304 && cached) {
       cached.checkedAt = Date.now();
       return cached.story;
