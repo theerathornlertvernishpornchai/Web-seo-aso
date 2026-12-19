@@ -1,15 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans_Thai } from "next/font/google";
-import Link from "next/link";
-import { Logo } from "@/components/logo";
-import { SiteNav } from "@/components/site-nav";
+import { IBM_Plex_Sans_Thai, Manrope, Noto_Sans_Thai } from "next/font/google";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
 import { site } from "@/lib/site";
 import "./globals.css";
+import "./v2/tokens.css";
+import "./v2/chrome.css";
 
 const plex = IBM_Plex_Sans_Thai({
   subsets: ["thai", "latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+});
+
+const noto = Noto_Sans_Thai({
+  subsets: ["thai", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--fbv2-font-thai",
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--fbv2-font-en",
 });
 
 export const metadata: Metadata = {
@@ -69,41 +84,13 @@ const jsonLd = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="th">
-      <body className={plex.className}>
+      <body className={`${plex.className} ${noto.variable} ${manrope.variable}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <header className="mast">
-          <div className="shell mast-board">
-            <Link href="/" className="brand">
-              <Logo />
-              <span>
-                <small>{site.nameEn}</small>
-                <strong>{site.name}</strong>
-              </span>
-            </Link>
-            <SiteNav />
-          </div>
-        </header>
-        {children}
-        <footer className="site-foot">
-          <div className="shell foot-grid">
-            <div>
-              <p className="foot-brand">{site.name}</p>
-              <p>คลังข่าวและแนวทางเลขจากเรื่องที่สำนักข่าวบันทึกไว้ แยกจากผลรางวัลทางการ</p>
-            </div>
-            <nav aria-label="ท้ายหน้า">
-              <Link href="/guides">แนวทาง</Link>
-              <Link href="/news">ข่าวสาร</Link>
-              <Link href="/results">ตรวจผล</Link>
-              <Link href="/archive">ย้อนหลัง</Link>
-              <Link href="/about">ประวัติ</Link>
-              <Link href="/policy">นโยบายการเผยแพร่</Link>
-            </nav>
-            <p className="foot-note">
-              ผลรางวัลที่ใช้ยืนยันตัวเลขคือประกาศของ{" "}
-              <a href={site.gloUrl}>สำนักงานสลากกินแบ่งรัฐบาล</a>
-            </p>
-          </div>
-        </footer>
+        <SiteHeader />
+        <div id="main-content" tabIndex={-1}>
+          {children}
+        </div>
+        <SiteFooter />
       </body>
     </html>
   );
