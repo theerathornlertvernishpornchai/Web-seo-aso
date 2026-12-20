@@ -4290,10 +4290,17 @@ a {
   font-size: 0.9rem;
 }
 
-.news-meta-item {
+.news-meta-item,
+.page-view-count {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+}
+
+.page-view-count {
+  margin: 0.25rem 0 0;
+  color: color-mix(in srgb, var(--charcoal) 68%, white);
+  font-size: 0.9rem;
 }
 
 .share-bar {

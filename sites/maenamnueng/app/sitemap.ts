@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/archive",
     "/results",
     "/articles",
+    "/articles/government-lottery-guide",
     "/auspicious-colors",
     "/auspicious-calendar",
     "/sacred-places",

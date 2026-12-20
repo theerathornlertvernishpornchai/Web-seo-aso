@@ -6,14 +6,33 @@ import { useMemo, useState } from "react";
 import { ListSearch } from "@/components/list-search";
 import { articles } from "@/lib/content";
 import { formatThaiDate } from "@/lib/format";
+import {
+  gloGuideCover,
+  gloGuideDescription,
+  gloGuidePublishedAt,
+  gloGuideTitle,
+} from "@/lib/government-lottery-guide";
+
+const catalog = [
+  {
+    slug: "government-lottery-guide",
+    publishedAt: gloGuidePublishedAt,
+    kicker: "ความรู้สลาก",
+    title: gloGuideTitle,
+    summary: gloGuideDescription,
+    body: [gloGuideDescription, "ประเภทสลาก วิธีตรวจผลรางวัล สลาก 6 หลัก สลาก N3"],
+    figures: [gloGuideCover],
+  },
+  ...articles,
+];
 
 export function ArticlesBoard() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("ทั้งหมด");
-  const categories = useMemo(() => ["ทั้งหมด", ...new Set(articles.map((item) => item.kicker))], []);
+  const categories = useMemo(() => ["ทั้งหมด", ...new Set(catalog.map((item) => item.kicker))], []);
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    return articles.filter((item) => {
+    return catalog.filter((item) => {
       const matchCategory = category === "ทั้งหมด" || item.kicker === category;
       const haystack = `${item.title} ${item.kicker} ${item.summary} ${item.body.join(" ")}`.toLowerCase();
       return matchCategory && (!needle || haystack.includes(needle));
@@ -25,11 +44,11 @@ export function ArticlesBoard() {
       <ListSearch
         id="article-search"
         label="ค้นหาบทความ"
-        placeholder="เช่น ทำบุญ สีมงคล หรือแหล่งข่าว"
+        placeholder="เช่น สลากกินแบ่ง ทำบุญ หรือสีมงคล"
         value={query}
         onChange={setQuery}
         resultCount={visible.length}
-        totalCount={articles.length}
+        totalCount={catalog.length}
       />
       <div className="article-filters" role="tablist" aria-label="หมวดบทความ">
         {categories.map((item) => (

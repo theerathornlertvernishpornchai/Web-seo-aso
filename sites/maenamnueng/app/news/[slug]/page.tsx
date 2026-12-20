@@ -8,19 +8,20 @@ import { FetchStatus } from "@/components/fetch-loading";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { NewsCard } from "@/components/news-card";
 import { NewsDrawResult } from "@/components/news-draw-result";
-import { NewsViewCount } from "@/components/news-view-count";
 import { ShareBar } from "@/components/share-bar";
 import { TagList } from "@/components/tag-list";
 import { getDraw, getNewsItem, news } from "@/lib/content";
 import { getFeedStory } from "@/lib/feed";
 import { formatThaiDate, visibleKicker } from "@/lib/format";
 import { getLotteryNewsItem, getLotteryNewsStories, getSiteNewsStories, lotteryNewsToStory } from "@/lib/lottery-news";
+import { SeoNewsArticleView } from "@/components/seo-news-article";
+import { getSeoNewsArticle, seoNewsArticles } from "@/lib/seo-news";
 import { pageMetadata } from "@/lib/seo";
 import { absoluteUrl, site } from "@/lib/site";
 import { getRelatedItems, tagsForLocalStory } from "@/lib/tags";
 
 export function generateStaticParams() {
-  return [...getLotteryNewsStories(), ...news].map((item) => ({ slug: item.slug }));
+  return [...seoNewsArticles, ...getLotteryNewsStories(), ...news].map((item) => ({ slug: item.slug }));
 }
 
 export async function generateMetadata({
@@ -29,6 +30,16 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const seoArticle = getSeoNewsArticle(slug);
+  if (seoArticle) {
+    return pageMetadata({
+      title: seoArticle.seoTitle,
+      description: seoArticle.description,
+      path: `/news/${seoArticle.slug}`,
+      type: "article",
+      publishedTime: seoArticle.publishedAt,
+    });
+  }
   const lotteryItem = getLotteryNewsItem(slug);
   const item = lotteryItem ? lotteryNewsToStory(lotteryItem) : ((await getFeedStory(slug)) ?? getNewsItem(slug));
   if (!item) return {};
@@ -52,6 +63,8 @@ export default async function NewsDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const seoArticle = getSeoNewsArticle(slug);
+  if (seoArticle) return <SeoNewsArticleView article={seoArticle} />;
   const lotteryItem = getLotteryNewsItem(slug);
   const item = lotteryItem ? lotteryNewsToStory(lotteryItem) : ((await getFeedStory(slug)) ?? getNewsItem(slug));
   if (!item) notFound();
@@ -131,7 +144,6 @@ export default async function NewsDetailPage({
             <time dateTime={item.updatedAt}>แก้ไข {formatThaiDate(item.updatedAt)}</time>
           ) : null}
           <span>อ่านประมาณ {minutes} นาที</span>
-          <NewsViewCount slug={item.slug} />
         </div>
         <p className="mt-6 text-lg leading-8 text-charcoal/80">{item.summary}</p>
         <div className="mt-5">

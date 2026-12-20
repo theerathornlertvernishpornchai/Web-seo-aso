@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { HeaderFallback, SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { MobileBar } from "@/components/mobile-bar";
+import { PageViewCount } from "@/components/page-view-count";
 import { ScrollTop } from "@/components/scroll-top";
 import { JsonLd } from "@/components/editorial";
 import { AdSlot, Container } from "@/components/ui";
@@ -113,6 +114,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main id="content" className="flex-1">
           {children}
         </main>
+        <Container className="pb-2">
+          <Suspense fallback={<p className="page-view-count">กำลังนับยอดเข้าชม</p>}>
+            <PageViewCount />
+          </Suspense>
+        </Container>
         <Container className="py-6">
           <Suspense fallback={null}>
             <AdSlot slot="site-footer" size="inline" />

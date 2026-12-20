@@ -1,4 +1,11 @@
 import { articles, type Story } from "@/lib/content";
+import {
+  gloGuideCover,
+  gloGuideDescription,
+  gloGuidePath,
+  gloGuidePublishedAt,
+  gloGuideTitle,
+} from "@/lib/government-lottery-guide";
 import { dreams } from "@/lib/dreams";
 import { getSiteNewsStories } from "@/lib/lottery-news";
 import type { FeedStory } from "@/lib/feed";
@@ -25,6 +32,7 @@ export type TagRecord = {
 const localNewsTags: Record<string, string[]> = {
   "original-illustrations-only": ["แม่น้ำหนึ่ง", "ข่าวหวยล่าสุด"],
   "december-draw-calendar": ["หวยรัฐบาล", "ผลหวย", "ข่าวหวยล่าสุด"],
+  "next-draw-2-january-2570": ["หวยออกวันไหน", "ปฏิทินหวย", "หวยรัฐบาล", "ข่าวหวยล่าสุด"],
   "how-sources-are-kept": ["แนวทางหวย", "เลขเด็ดวันนี้", "แม่น้ำหนึ่ง"],
   "reading-past-draws": ["ผลหวย", "ตรวจหวย", "หวยรัฐบาล"],
   "archive-opens": ["ข่าวหวยล่าสุด", "แม่น้ำหนึ่ง"],
@@ -57,6 +65,7 @@ const localArticleTags: Record<string, string[]> = {
   "clean-up-after-merit-event": ["ทำบุญ"],
   "read-place-history-before-visit": ["พิกัดสายมู"],
   "keep-phone-down-at-temple": ["พิกัดสายมู"],
+  "government-lottery-guide": ["หวยรัฐบาล", "ตรวจหวย", "ผลหวย"],
 };
 
 export const popularTagLinks = [
@@ -152,6 +161,21 @@ export async function getTaggedItems(): Promise<TaggedItem[]> {
 
   return [
     ...newsItems,
+    {
+      href: gloGuidePath,
+      title: gloGuideTitle,
+      summary: gloGuideDescription,
+      kind: "บทความ",
+      category: "ความรู้สลาก",
+      tags: uniqueTags(localArticleTags["government-lottery-guide"] ?? ["หวยรัฐบาล"]),
+      publishedAt: gloGuidePublishedAt,
+      image: {
+        src: gloGuideCover.src,
+        alt: gloGuideCover.alt,
+        width: gloGuideCover.width,
+        height: gloGuideCover.height,
+      },
+    },
     ...articles.map((item) => ({
       ...storyItem(item, `/articles/${item.slug}`, "บทความ", localArticleTags[item.slug] ?? [item.kicker]),
       image: item.figures?.[0]

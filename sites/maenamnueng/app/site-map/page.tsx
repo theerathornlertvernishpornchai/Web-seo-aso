@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Container } from "@/components/ui";
 import { Breadcrumbs, PageIntro } from "@/components/editorial";
 import { articles, publishedGuides } from "@/lib/content";
+import { gloGuidePath, gloGuideTitle } from "@/lib/government-lottery-guide";
 import { dreams } from "@/lib/dreams";
 import { getSiteNewsStories } from "@/lib/lottery-news";
 import { archivePathForDraw, getRecentDraws } from "@/lib/lottery";
@@ -146,6 +147,11 @@ export default async function SiteMapPage() {
       <section className="mt-10">
         <h2 className="text-2xl font-semibold text-burgundy">บทความ</h2>
         <ul className="mt-4 grid gap-2">
+          <li>
+            <Link href={gloGuidePath} className="hover:text-ruby">
+              {gloGuideTitle}
+            </Link>
+          </li>
           {articles.map((item) => (
             <li key={item.slug}>
               <Link href={`/articles/${item.slug}`} className="hover:text-ruby">

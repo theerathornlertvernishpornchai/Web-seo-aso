@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { news } from "@/lib/content";
 import type { FeedStory } from "@/lib/feed";
+import { nextDrawNewsStory } from "@/lib/next-draw-news";
+import { getSeoNewsStories } from "@/lib/seo-news";
 
 export type LotteryNewsSource = {
   name: string;
@@ -110,5 +112,5 @@ export function getSiteNewsStories() {
     metaDescription: item.metaDescription ?? item.summary,
     status: item.status ?? "published",
   })) satisfies FeedStory[];
-  return [...lottery, ...editorial];
+  return [nextDrawNewsStory(), ...getSeoNewsStories(), ...lottery, ...editorial];
 }

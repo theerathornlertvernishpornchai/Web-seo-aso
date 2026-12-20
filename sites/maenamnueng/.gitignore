@@ -34,6 +34,7 @@ yarn-error.log*
 .env*
 news-feed.key
 data/news-views.json
+data/page-views.json
 
 # vercel
 .vercel
