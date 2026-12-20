@@ -27,7 +27,7 @@ export type WallpaperItem = {
 };
 
 export const wallpaperDisclosure =
-  "ดาวน์โหลดได้ฟรีโดยไม่ต้องสมัครสมาชิก ภาพใช้ตกแต่งหน้าจอ และไม่รับประกันโชคลาภหรือความสำเร็จ";
+  "ดาวน์โหลดได้ฟรี ภาพใช้ตกแต่งหน้าจอ และไม่รับประกันโชคลาภหรือความสำเร็จ";
 
 const catalog: Omit<WallpaperItem, "previewSrc" | "fullSrc" | "jpgSrc" | "jpgFilename" | "previewWidth" | "previewHeight">[] = [
   {
