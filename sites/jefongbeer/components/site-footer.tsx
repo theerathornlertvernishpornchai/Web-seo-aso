@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo } from "@/components/logo";
+import { BrandLogo, brandLogo } from "@/components/brand-logo";
 import { FooterNav } from "@/components/site-nav";
 import { footerInfoNav, primaryNav } from "@/lib/nav";
 import { site } from "@/lib/site";
@@ -9,12 +9,8 @@ export function SiteFooter() {
     <footer className="fbv2-foot">
       <div className="fbv2-foot-grid">
         <div className="fbv2-foot-brand">
-          <Link href="/" className="fbv2-brand">
-            <Logo />
-            <span>
-              <small>{site.nameEn}</small>
-              <strong>{site.name}</strong>
-            </span>
+          <Link href="/" className="fbv2-brand fbv2-brand-full" aria-label={brandLogo.homeLabel}>
+            <BrandLogo className="fbv2-brand-logo" loading="lazy" />
           </Link>
           <p>{site.description}</p>
         </div>

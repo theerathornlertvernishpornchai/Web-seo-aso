@@ -3,9 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { Logo } from "@/components/logo";
+import { BrandLogo, brandLogo } from "@/components/brand-logo";
 import { SiteNav } from "@/components/site-nav";
-import { site } from "@/lib/site";
 
 const DESKTOP_QUERY = "(min-width: 1024px)";
 
@@ -79,12 +78,8 @@ export function SiteHeader() {
         ข้ามไปยังเนื้อหา
       </a>
       <div className="fbv2-mast-bar">
-        <Link href="/" className="fbv2-brand">
-          <Logo />
-          <span>
-            <small>{site.nameEn}</small>
-            <strong>{site.name}</strong>
-          </span>
+        <Link href="/" className="fbv2-brand fbv2-brand-full fbv2-mast-brand" aria-label={brandLogo.homeLabel}>
+          <BrandLogo className="fbv2-brand-logo" variant="onLight" />
         </Link>
 
         <div className="fbv2-mast-desktop">
@@ -128,11 +123,21 @@ export function SiteHeader() {
             aria-labelledby={titleId}
           >
             <div className="fbv2-menu-head">
-              <p id={titleId}>เมนูหลัก</p>
+              <Link
+                href="/"
+                className="fbv2-brand fbv2-brand-full fbv2-menu-brand"
+                aria-label={brandLogo.homeLabel}
+                onClick={() => closeMenu(false)}
+              >
+                <BrandLogo className="fbv2-brand-logo" variant="onLight" />
+              </Link>
               <button ref={closeRef} type="button" className="fbv2-icon-btn" aria-label="ปิดเมนู" onClick={() => closeMenu()}>
                 <MenuIcon open />
               </button>
             </div>
+            <p id={titleId} className="fbv2-menu-title">
+              เมนูหลัก
+            </p>
             <SiteNav onNavigate={() => closeMenu(false)} />
             <form className="fbv2-search fbv2-search-menu" action="/search" role="search">
               <label className="fbv2-search-label" htmlFor="site-search-mobile">

@@ -57,28 +57,12 @@
   text-decoration: none;
 }
 
-.fbv2-brand .logo-mark {
-  width: 44px;
-  height: 44px;
-  animation: none;
-  transform: none;
-  box-shadow: none;
-  background: var(--fbv2-primary);
-  color: var(--fbv2-on-primary);
+.fbv2-mast-brand {
+  flex-shrink: 0;
 }
 
-.fbv2-brand small {
-  display: block;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-size: 0.68rem;
-  color: var(--fbv2-text-muted);
-}
-
-.fbv2-brand strong {
-  display: block;
-  font-size: 1.05rem;
-  line-height: 1.2;
+.fbv2-mast .fbv2-brand-logo {
+  width: 170px;
 }
 
 .fbv2-mast-desktop,
@@ -230,7 +214,7 @@
   gap: 12px;
 }
 
-.fbv2-menu-head p {
+.fbv2-menu-title {
   margin: 0;
   font-weight: 700;
 }
@@ -278,10 +262,21 @@
   min-width: 0;
 }
 
-.fbv2-foot .fbv2-brand,
-.fbv2-foot .fbv2-brand small,
-.fbv2-foot .fbv2-brand strong {
+.fbv2-foot .fbv2-brand {
   color: var(--fbv2-on-primary);
+}
+
+.fbv2-brand-full {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.fbv2-brand-logo {
+  display: block;
+  width: 222px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 660 / 155;
 }
 
 .fbv2-foot-brand p,
@@ -341,6 +336,12 @@
   margin-top: 8px;
 }
 
+@media (min-width: 768px) {
+  .fbv2-mast .fbv2-brand-logo {
+    width: 187px;
+  }
+}
+
 @media (min-width: 1024px) {
   .fbv2-mast-desktop {
     display: flex;
@@ -350,17 +351,19 @@
   .fbv2-menu-layer {
     display: none;
   }
-}
 
-@media (max-width: 1023px) {
-  .fbv2-brand small {
-    display: none;
+  .fbv2-mast .fbv2-brand-logo {
+    width: 221px;
   }
 }
 
 @media (max-width: 767px) {
   .fbv2-foot-grid {
     grid-template-columns: 1fr;
+  }
+
+  .fbv2-foot .fbv2-brand-logo {
+    width: 188px;
   }
 }
 

@@ -51,6 +51,13 @@ export const metadata: Metadata = {
     images: [site.portrait],
   },
   alternates: { canonical: "/" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "32x32" },
+      { url: "/brand/JFB888-Favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/brand/JFB888-Favicon.png", sizes: "512x512", type: "image/png" }],
+  },
 };
 
 export const viewport: Viewport = {
