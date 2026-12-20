@@ -5,9 +5,9 @@ import { DailyDashboard } from "@/components/daily-dashboard";
 import {
   BookIcon,
   CalendarIcon,
+  ChevronRightIcon,
   CompareIcon,
   ImageIcon,
-  SparkleIcon,
   StatsIcon,
   TicketIcon,
 } from "@/components/icons";
@@ -47,7 +47,7 @@ function HomeHero() {
         />
         <div className="hero-photo-shade" aria-hidden />
       </div>
-      <Container className="relative z-10 grid items-center gap-8 pt-6 pb-10 lg:grid-cols-12 lg:pt-10 lg:pb-16">
+      <Container className="hero-copy relative z-10 grid items-start gap-8 pb-10 lg:grid-cols-12 lg:items-center lg:pt-10 lg:pb-16">
         <div className="lg:col-span-7">
           <p className="hero-kicker">มงคลทุกวัน</p>
           <h1 className="hero-title">
@@ -57,17 +57,29 @@ function HomeHero() {
               ด้วยพลังใจที่ดี
             </span>
           </h1>
-          <p className="hero-line mt-6 max-w-xl text-lg leading-8 text-ivory/90 sm:text-xl">
-            สีมงคล วันพระ สถานที่ขอพร และผลสลากจากประกาศทางการ ใช้ได้ทุกวันโดยไม่ต้องสมัครสมาชิก
+          <p className="hero-line mt-6 text-lg leading-8 text-ivory/90 sm:text-xl lg:max-w-xl">
+            สีมงคล วันพระ แนวทางหวย และผลสลากจากประกาศทางการ รวมเรื่องที่คนนิยมดูไว้ในที่เดียว
           </p>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            <Link href="/auspicious-colors" className="btn-gold">
-              <SparkleIcon />
-              สำรวจมงคลวันนี้
+          <div className="hero-cta-row">
+            <Link href="/guides" className="hero-cta is-gold">
+              <span className="hero-cta-icon" aria-hidden>
+                <CompareIcon />
+              </span>
+              <span className="hero-cta-copy">
+                <strong>เทียบแนวทางกับผลจริง</strong>
+                <small>ดูเลขที่สื่อรายงาน แล้วเทียบกับผลที่ออก</small>
+              </span>
+              <ChevronRightIcon />
             </Link>
-            <Link href="/results" className="btn-line">
-              <TicketIcon />
-              ตรวจผลหวย
+            <Link href="/results" className="hero-cta is-check">
+              <span className="hero-cta-icon" aria-hidden>
+                <TicketIcon />
+              </span>
+              <span className="hero-cta-copy">
+                <strong>ตรวจผลหวย</strong>
+                <small>เช็กเลขกับประกาศทางการ</small>
+              </span>
+              <ChevronRightIcon />
             </Link>
           </div>
         </div>
