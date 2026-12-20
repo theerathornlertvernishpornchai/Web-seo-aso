@@ -57,6 +57,9 @@ jobs:
             rm -rf .next/standalone/public
             cp -a public .next/standalone/public
           fi
+          # Production image optimization uses the native sharp binary.
+          rm -rf .next/standalone/node_modules/@img/sharp-wasm32
+          find .next/standalone -name '*.map' -delete
           FEED_KEY="${NEWS_FEED_API_KEY:-${NEWS_INTAKE_API_KEY:-}}"
           if [ -n "$FEED_KEY" ]; then
             printf '%s' "$FEED_KEY" > .next/standalone/news-feed.key
