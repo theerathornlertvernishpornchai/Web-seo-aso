@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { cache } from "react";
 import { connection } from "next/server";
 
 const FEED_BASE = (process.env.NEWS_FEED_BASE_URL || "https://bluedragon-th.xyz").replace(/\/$/, "");
@@ -7,6 +8,7 @@ const FEED_CATEGORY = process.env.NEWS_FEED_CATEGORY?.trim() || "";
 const PAGE_LIMIT = 20;
 const REVALIDATE_MS = 60_000;
 const MAX_PAGES = 50;
+const FEED_TIMEOUT_MS = 8_000;
 
 type RawImage = { url?: string; width?: number; height?: number };
 type RawSource = { source_name?: string; source_url?: string };
@@ -50,9 +52,33 @@ type StoryEntry = {
   checkedAt: number;
 };
 
+const MAX_CACHED_STORIES = 500;
+
 const pages = new Map<string, PageEntry>();
 const stories = new Map<string, StoryEntry>();
 let listCache: { stories: FeedStory[]; checkedAt: number } | null = null;
+
+// Credential-free rendering is opt-in so a production deploy that loses its key fails loudly instead of looking empty.
+function allowsMissingCredentials() {
+  return process.env.NEWS_FEED_ALLOW_MISSING_CREDENTIALS === "local-preview";
+}
+
+function rememberStory(id: string, entry: StoryEntry) {
+  stories.delete(id);
+  stories.set(id, entry);
+  while (stories.size > MAX_CACHED_STORIES) {
+    const oldest = stories.keys().next().value;
+    if (oldest === undefined) break;
+    stories.delete(oldest);
+  }
+}
+
+function forgetStory(id: string) {
+  stories.delete(id);
+  if (listCache) {
+    listCache = { ...listCache, stories: listCache.stories.filter((story) => story.slug !== id) };
+  }
+}
 
 function readKey() {
   const fromEnv = process.env.NEWS_FEED_API_KEY_JEFONGBEER?.trim();
@@ -126,7 +152,11 @@ async function fetchPage(cursor: string | null, apiKey: string): Promise<PageEnt
   };
   if (cached?.etag) headers["If-None-Match"] = cached.etag;
 
-  const response = await fetch(url, { headers, cache: "no-store" });
+  const response = await fetch(url, {
+    headers,
+    cache: "no-store",
+    signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
+  });
   if (response.status === 304 && cached) {
     cached.checkedAt = Date.now();
     return cached;
@@ -146,14 +176,20 @@ async function fetchPage(cursor: string | null, apiKey: string): Promise<PageEnt
   return entry;
 }
 
-export async function getFeedStories(): Promise<FeedStory[]> {
+export type FeedLoadStatus = "ready" | "empty" | "error";
+
+export async function getFeedStoriesState(): Promise<{ stories: FeedStory[]; status: FeedLoadStatus }> {
   await connection();
   if (listCache && Date.now() - listCache.checkedAt < REVALIDATE_MS) {
-    return listCache.stories;
+    return { stories: listCache.stories, status: listCache.stories.length > 0 ? "ready" : "empty" };
   }
 
   const apiKey = readKey();
-  if (!apiKey) return listCache?.stories ?? [];
+  if (!apiKey) {
+    const stories = listCache?.stories ?? [];
+    if (stories.length > 0) return { stories, status: "ready" };
+    return { stories: [], status: allowsMissingCredentials() ? "empty" : "error" };
+  }
 
   try {
     const collected: FeedStory[] = [];
@@ -177,21 +213,87 @@ export async function getFeedStories(): Promise<FeedStory[]> {
       uniqueStories.push(story);
     }
     listCache = { stories: uniqueStories, checkedAt: Date.now() };
-    return uniqueStories;
+    return { stories: uniqueStories, status: uniqueStories.length > 0 ? "ready" : "empty" };
   } catch {
-    return listCache?.stories ?? [];
+    const stories = listCache?.stories ?? [];
+    if (stories.length > 0) return { stories, status: "ready" };
+    return { stories: [], status: "error" };
   }
 }
 
-export async function getFeedStory(id: string): Promise<FeedStory | null> {
-  await connection();
-  if (!/^\d+$/.test(id)) return null;
+export async function getFeedStories(): Promise<FeedStory[]> {
+  const { stories } = await getFeedStoriesState();
+  return stories;
+}
 
+export type FeedStoryLookup =
+  | { status: "ok"; story: FeedStory }
+  | { status: "not_found" }
+  | { status: "local_preview_without_credentials" }
+  | { status: "unavailable"; reason: "timeout" | "upstream" | "invalid" | "configuration" };
+
+function isTimeoutError(error: unknown) {
+  return error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+}
+
+const UNAVAILABLE_RETRY_MS = 10_000;
+const MAX_UNAVAILABLE_ENTRIES = 200;
+const pendingLookups = new Map<string, Promise<FeedStoryLookup>>();
+const unavailableLookups = new Map<string, { lookup: FeedStoryLookup; checkedAt: number }>();
+
+function rememberUnavailable(id: string, lookup: FeedStoryLookup) {
+  const now = Date.now();
+  for (const [key, entry] of unavailableLookups) {
+    if (now - entry.checkedAt >= UNAVAILABLE_RETRY_MS) unavailableLookups.delete(key);
+  }
+  unavailableLookups.delete(id);
+  unavailableLookups.set(id, { lookup, checkedAt: now });
+  while (unavailableLookups.size > MAX_UNAVAILABLE_ENTRIES) {
+    const oldest = unavailableLookups.keys().next().value;
+    if (oldest === undefined) break;
+    unavailableLookups.delete(oldest);
+  }
+}
+
+export const getFeedStoryLookup = cache(async (id: string): Promise<FeedStoryLookup> => {
+  await connection();
+  if (!/^\d+$/.test(id)) return { status: "not_found" };
+
+  const failed = unavailableLookups.get(id);
+  if (failed) {
+    if (Date.now() - failed.checkedAt < UNAVAILABLE_RETRY_MS) return failed.lookup;
+    unavailableLookups.delete(id);
+  }
+
+  const pending = pendingLookups.get(id);
+  if (pending) return pending;
+
+  const request = lookupStory(id).then((lookup) => {
+    if (lookup.status === "unavailable") rememberUnavailable(id, lookup);
+    else unavailableLookups.delete(id);
+    return lookup;
+  });
+  pendingLookups.set(id, request);
+  try {
+    return await request;
+  } finally {
+    pendingLookups.delete(id);
+  }
+});
+
+async function lookupStory(id: string): Promise<FeedStoryLookup> {
   const cached = stories.get(id);
-  if (cached && Date.now() - cached.checkedAt < REVALIDATE_MS) return cached.story;
+  if (cached && Date.now() - cached.checkedAt < REVALIDATE_MS) {
+    return { status: "ok", story: cached.story };
+  }
 
   const apiKey = readKey();
-  if (!apiKey) return cached?.story ?? null;
+  if (!apiKey) {
+    if (cached) return { status: "ok", story: cached.story };
+    return allowsMissingCredentials()
+      ? { status: "local_preview_without_credentials" }
+      : { status: "unavailable", reason: "configuration" };
+  }
 
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -200,18 +302,46 @@ export async function getFeedStory(id: string): Promise<FeedStory | null> {
   if (cached?.etag) headers["If-None-Match"] = cached.etag;
 
   try {
-    const response = await fetch(`${FEED_BASE}/v1/stories/${id}`, { headers, cache: "no-store" });
+    const response = await fetch(`${FEED_BASE}/v1/stories/${id}`, {
+      headers,
+      cache: "no-store",
+      signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
+    });
     if (response.status === 304 && cached) {
       cached.checkedAt = Date.now();
-      return cached.story;
+      return { status: "ok", story: cached.story };
     }
-    if (response.status === 404) return null;
-    if (!response.ok) return cached?.story ?? null;
+    if (response.status === 404) {
+      forgetStory(id);
+      return { status: "not_found" };
+    }
+    if (!response.ok) {
+      if (cached) return { status: "ok", story: cached.story };
+      return { status: "unavailable", reason: "upstream" };
+    }
 
-    const story = toStory((await response.json()) as RawItem);
-    stories.set(id, { etag: response.headers.get("etag") || "", story, checkedAt: Date.now() });
-    return story;
-  } catch {
-    return cached?.story ?? null;
+    let payload: RawItem;
+    try {
+      payload = (await response.json()) as RawItem;
+    } catch {
+      if (cached) return { status: "ok", story: cached.story };
+      return { status: "unavailable", reason: "invalid" };
+    }
+    if (!payload || payload.id == null || String(payload.id) !== id || !payload.title || !payload.published_at) {
+      if (cached) return { status: "ok", story: cached.story };
+      return { status: "unavailable", reason: "invalid" };
+    }
+
+    const story = toStory(payload);
+    rememberStory(id, { etag: response.headers.get("etag") || "", story, checkedAt: Date.now() });
+    return { status: "ok", story };
+  } catch (error) {
+    if (cached) return { status: "ok", story: cached.story };
+    return { status: "unavailable", reason: isTimeoutError(error) ? "timeout" : "upstream" };
   }
+}
+
+export async function getFeedStory(id: string): Promise<FeedStory | null> {
+  const lookup = await getFeedStoryLookup(id);
+  return lookup.status === "ok" ? lookup.story : null;
 }

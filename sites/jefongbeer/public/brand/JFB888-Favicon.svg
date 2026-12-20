@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title">
+  <title id="title">เจ๊ฟองเบียร์888 Favicon</title>
+  <circle cx="80" cy="80" r="74" fill="#132B49" stroke="#E4C476" stroke-width="5"/>
+  <g transform="translate(80 80) scale(1.20) translate(-79 -85)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M51.5 72 L58.8 115 Q59.6 120 65 120 H93 Q98.4 120 99.2 115 L106.5 72 Z" fill="none" stroke="#E4C476" stroke-width="6.5"/>
+    <path d="M53 72 Q47 71 46 65 Q45 56 54 54 Q57 46 67 48 Q71 39 80 41 Q89 42 92 50 Q102 46 108 54 Q113 62 107 72 Z" fill="#FAF9F5" stroke="#FAF9F5" stroke-width="3"/>
+    <path d="M62 95 L65 114 H91 L94 95 Z" fill="#E4C476"/>
+    <circle cx="105" cy="38" r="4.2" fill="#E4C476"/>
+  </g>
+</svg>

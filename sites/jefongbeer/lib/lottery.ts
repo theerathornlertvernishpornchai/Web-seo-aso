@@ -1,4 +1,6 @@
 import { connection } from "next/server";
+import { cache } from "react";
+import { type OfficialDraw, parseOfficialDraw, unwrapResponse } from "@/lib/lottery-results";
 
 type Prizes = {
   first: string;
@@ -9,22 +11,10 @@ type Prizes = {
   n3?: { straight: string; shuffle: string[]; pair: string; special?: string };
 };
 
-const LATEST_URL = "https://www.glo.or.th/api/lottery/getLatestLottery";
-const BY_DATE_URL = "https://www.glo.or.th/api/checking/getLotteryResult";
-
-type PrizeNumber = { round?: number; value?: string };
-type PrizeGroup = { price?: string; number?: PrizeNumber[] };
-
-type RawResponse = {
-  status?: boolean;
-  response?: {
-    date?: string;
-    pdf_url?: string;
-    displayDate?: { date?: string; month?: string; year?: string };
-    data?: Record<string, PrizeGroup>;
-    n3?: Record<string, PrizeGroup>;
-  };
-};
+const GLO_ORIGIN = "https://www.glo.or.th";
+const LATEST_PATH = "/api/lottery/getLatestLottery";
+const BY_DATE_PATH = "/api/checking/getLotteryResult";
+const TIMEOUT_MS = 8000;
 
 export type LotteryDraw = {
   date: string;
@@ -34,82 +24,95 @@ export type LotteryDraw = {
   groups: Record<string, string[]>;
 };
 
-export type TicketHit = { prize: string; value: string };
+export type LotteryErrorReason = "timeout" | "http" | "network" | "malformed" | "mismatch";
 
-const thaiMonths = ["", "มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+export type LotteryState =
+  | { status: "ok"; draw: OfficialDraw }
+  | { status: "not-found" }
+  | { status: "error"; reason: LotteryErrorReason };
 
-function values(group: PrizeGroup | undefined): string[] {
-  return (group?.number ?? []).map((item) => item.value?.trim() ?? "").filter(Boolean);
+// Local test services only: the override is ignored unless it points at this machine.
+function apiUrl(path: string) {
+  const override = process.env.LOTTERY_API_LOCAL_TEST_BASE_URL;
+  const origin = override && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(override) ? override : GLO_ORIGIN;
+  return `${origin}${path}`;
+}
+
+async function postLottery(path: string, body?: unknown): Promise<LotteryState> {
+  await connection();
+  let raw: unknown;
+  try {
+    const response = await fetch(apiUrl(path), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) return { status: "error", reason: "http" };
+    try {
+      raw = await response.json();
+    } catch (error) {
+      return { status: "error", reason: error instanceof Error && error.name === "TimeoutError" ? "timeout" : "malformed" };
+    }
+  } catch (error) {
+    return { status: "error", reason: error instanceof Error && error.name === "TimeoutError" ? "timeout" : "network" };
+  }
+  const { ok, body: result } = unwrapResponse(raw);
+  if (!ok) return { status: "error", reason: "http" };
+  if (result === null) return { status: "not-found" };
+  const draw = parseOfficialDraw(result);
+  return draw ? { status: "ok", draw } : { status: "error", reason: "malformed" };
+}
+
+export const getLatestResult = cache((): Promise<LotteryState> => postLottery(LATEST_PATH));
+
+// Never shows another draw under the requested date: a response for a different date is rejected.
+export const getResultByDate = cache(async (year: number, month: number, day: number): Promise<LotteryState> => {
+  const state = await postLottery(BY_DATE_PATH, {
+    date: String(day).padStart(2, "0"),
+    month: String(month).padStart(2, "0"),
+    year: String(year),
+  });
+  const requested = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  return state.status === "ok" && state.draw.iso !== requested ? { status: "error", reason: "mismatch" } : state;
+});
+
+function first(list: string[]) {
+  return list[0] ?? "—";
 }
 
 function pair(list: string[]): [string, string] {
   return [list[0] ?? "—", list[1] ?? "—"];
 }
 
-function toDraw(raw: RawResponse): LotteryDraw | null {
-  const body = raw.response;
-  const data = body?.data;
-  const first = values(data?.first)[0];
-  if (!body || !first) return null;
-  const shown = body.displayDate;
-  const day = shown?.date ?? "";
-  const monthIndex = Number(shown?.month ?? "0");
-  const year = Number(shown?.year ?? "0");
-  const n3 = body.n3;
+function toLotteryDraw(draw: OfficialDraw): LotteryDraw {
+  const { groups } = draw;
+  const n3 = Object.fromEntries(draw.n3.map((group) => [group.key, group.numbers]));
   return {
-    date: body.date ?? "",
-    label: day && monthIndex && year ? `${Number(day)} ${thaiMonths[monthIndex] ?? ""} ${year + 543}` : body.date ?? "",
-    pdfUrl: body.pdf_url,
+    date: draw.iso,
+    label: draw.label,
+    pdfUrl: draw.pdfUrl ?? undefined,
     prizes: {
-      first,
-      adjacent: pair(values(data?.near1)),
-      front3: pair(values(data?.last3f)),
-      back3: pair(values(data?.last3b)),
-      back2: values(data?.last2)[0] ?? "—",
-      n3: n3?.straight3
-        ? {
-            straight: values(n3.straight3)[0] ?? "—",
-            shuffle: values(n3.shuffle3),
-            pair: values(n3.straight2)[0] ?? "—",
-            special: values(n3.special)[0],
-          }
-        : undefined,
+      first: groups.first.numbers[0],
+      adjacent: pair(groups.near1.numbers),
+      front3: pair(groups.last3f.numbers),
+      back3: pair(groups.last3b.numbers),
+      back2: first(groups.last2.numbers),
+      n3: n3.straight3 ? { straight: first(n3.straight3), shuffle: n3.shuffle3 ?? [], pair: first(n3.straight2 ?? []) } : undefined,
     },
     groups: {
-      first: values(data?.first),
-      near1: values(data?.near1),
-      second: values(data?.second),
-      third: values(data?.third),
-      fourth: values(data?.fourth),
-      fifth: values(data?.fifth),
-      last3f: values(data?.last3f),
-      last3b: values(data?.last3b),
-      last2: values(data?.last2),
-      straight3: values(n3?.straight3),
-      shuffle3: values(n3?.shuffle3),
-      straight2: values(n3?.straight2),
+      ...Object.fromEntries(Object.entries(groups).map(([key, group]) => [key, group.numbers])),
+      straight3: n3.straight3 ?? [],
+      shuffle3: n3.shuffle3 ?? [],
+      straight2: n3.straight2 ?? [],
     },
   };
 }
 
-async function postLottery(url: string, body?: unknown): Promise<LotteryDraw | null> {
-  await connection();
-  try {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: body ? JSON.stringify(body) : undefined,
-      cache: "no-store",
-    });
-    if (!response.ok) return null;
-    return toDraw((await response.json()) as RawResponse);
-  } catch {
-    return null;
-  }
-}
-
-export function getLatestLottery() {
-  return postLottery(LATEST_URL);
+export async function getLatestLottery() {
+  const state = await getLatestResult();
+  return state.status === "ok" ? toLotteryDraw(state.draw) : null;
 }
 
 export function civilYear(year: string) {
@@ -118,12 +121,9 @@ export function civilYear(year: string) {
   return value > 2400 ? String(value - 543) : String(value);
 }
 
-export function getLotteryByDate(day: string, month: string, year: string) {
-  return postLottery(BY_DATE_URL, {
-    date: day.padStart(2, "0"),
-    month: month.padStart(2, "0"),
-    year: civilYear(year),
-  });
+export async function getLotteryByDate(day: string, month: string, year: string) {
+  const state = await getResultByDate(Number(civilYear(year)), Number(month), Number(day));
+  return state.status === "ok" ? toLotteryDraw(state.draw) : null;
 }
 
 const recentDates = [
@@ -138,32 +138,4 @@ const recentDates = [
 export async function getRecentDraws() {
   const found = await Promise.all(recentDates.map(([day, month, year]) => getLotteryByDate(day, month, year)));
   return found.filter((draw): draw is LotteryDraw => Boolean(draw));
-}
-
-export function checkTicket(ticket: string, draw: LotteryDraw): TicketHit[] {
-  const digits = ticket.replace(/\D/g, "");
-  if (!digits) return [];
-  const hit = (prize: string, value: string, group: string) =>
-    draw.groups[group]?.includes(value) ? [{ prize, value }] : [];
-  const hits: TicketHit[] = [];
-  if (digits.length === 6) {
-    hits.push(...hit("รางวัลที่ 1", digits, "first"));
-    hits.push(...hit("รางวัลข้างเคียงรางวัลที่ 1", digits, "near1"));
-    hits.push(...hit("รางวัลที่ 2", digits, "second"));
-    hits.push(...hit("รางวัลที่ 3", digits, "third"));
-    hits.push(...hit("รางวัลที่ 4", digits, "fourth"));
-    hits.push(...hit("รางวัลที่ 5", digits, "fifth"));
-    hits.push(...hit("เลขหน้า 3 ตัว", digits.slice(0, 3), "last3f"));
-    hits.push(...hit("เลขท้าย 3 ตัว", digits.slice(3), "last3b"));
-    hits.push(...hit("เลขท้าย 2 ตัว", digits.slice(4), "last2"));
-  } else if (digits.length === 3) {
-    hits.push(...hit("เลขหน้า 3 ตัว", digits, "last3f"));
-    hits.push(...hit("เลขท้าย 3 ตัว", digits, "last3b"));
-    hits.push(...hit("สลากสามหลัก สามตรง", digits, "straight3"));
-    hits.push(...hit("สลากสามหลัก สามสลับหลัก", digits, "shuffle3"));
-  } else if (digits.length === 2) {
-    hits.push(...hit("เลขท้าย 2 ตัว", digits, "last2"));
-    hits.push(...hit("สลากสามหลัก สองตรง", digits, "straight2"));
-  }
-  return hits;
 }
