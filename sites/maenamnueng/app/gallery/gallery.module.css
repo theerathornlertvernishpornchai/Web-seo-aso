@@ -1,0 +1,180 @@
+.page {
+  padding-bottom: 3rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.6rem;
+}
+
+.filter,
+.filterActive {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  background: #fff;
+  color: var(--burgundy);
+  font: inherit;
+  cursor: pointer;
+}
+
+.filterActive {
+  background: var(--burgundy);
+  border-color: var(--burgundy);
+  color: #fff;
+}
+
+.note {
+  margin-top: 1rem;
+  color: color-mix(in srgb, var(--charcoal) 72%, white);
+  line-height: 1.8;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1.4rem;
+}
+
+.card {
+  display: grid;
+  gap: 0.7rem;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 1rem;
+  background: #fff;
+  overflow: hidden;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--ivory);
+}
+
+.cardPortrait img {
+  object-position: 70% 28%;
+}
+
+.cardBody {
+  padding: 0 0.95rem 1rem;
+}
+
+.cardBody strong {
+  display: block;
+  color: var(--burgundy);
+}
+
+.cardBody span {
+  display: block;
+  margin-top: 0.25rem;
+  color: color-mix(in srgb, var(--charcoal) 68%, white);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.cardOpen {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.55rem !important;
+  color: var(--burgundy) !important;
+  font-weight: 600;
+}
+
+.empty {
+  margin-top: 1.4rem;
+  padding: 1.2rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: 1rem;
+  background: #fff;
+  line-height: 1.8;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: color-mix(in srgb, var(--burgundy) 78%, black);
+}
+
+.dialog {
+  width: min(920px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--charcoal);
+}
+
+.dialog img {
+  width: 100%;
+  height: auto;
+  max-height: 70vh;
+  object-fit: contain;
+  background: #1a0c10;
+}
+
+.dialogBody {
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+.dialogBody h2 {
+  margin: 0;
+  color: var(--burgundy);
+  font-size: 1.15rem;
+}
+
+.dialogBody p {
+  margin: 0.45rem 0 0;
+  line-height: 1.7;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.toolbar button {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.85rem;
+  border-radius: 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+  background: var(--ivory);
+  color: var(--burgundy);
+  font: inherit;
+  cursor: pointer;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

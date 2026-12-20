@@ -2,19 +2,26 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot, Container } from "@/components/ui";
 import { DrawResult } from "@/components/draw-result";
-import { Breadcrumbs, SampleNotice } from "@/components/editorial";
-import {
-  draws,
-  getDraw,
-  getGuidesForDraw,
-  getStoriesForDraw,
-  sampleNotice,
-} from "@/lib/content";
+import { Breadcrumbs } from "@/components/editorial";
+import { GuideReviewCard } from "@/components/guide-review-card";
+import { getDraw, getGuidesForDraw, getStoriesForDraw, isPublishedGuide } from "@/lib/content";
+import { parseDrawId } from "@/lib/draws";
 import { formatThaiDate } from "@/lib/format";
+import { getLotteryByDate } from "@/lib/lottery";
 import { pageMetadata } from "@/lib/seo";
 
-export function generateStaticParams() {
-  return draws.map((draw) => ({ draw: draw.id }));
+async function resolveDraw(id: string) {
+  const parsed = parseDrawId(id);
+  if (!parsed) return null;
+  const known = getDraw(id);
+  const official = await getLotteryByDate(parsed.day, parsed.month, parsed.civilYear);
+  if (!known && !official) return null;
+  return {
+    id: parsed.id,
+    date: known?.date ?? parsed.date,
+    label: known?.label ?? official?.label ?? parsed.label,
+    official,
+  };
 }
 
 export async function generateMetadata({
@@ -23,7 +30,7 @@ export async function generateMetadata({
   params: Promise<{ draw: string }>;
 }) {
   const { draw: id } = await params;
-  const draw = getDraw(id);
+  const draw = await resolveDraw(id);
   if (!draw) return {};
   return pageMetadata({
     title: `งวด ${draw.label}`,
@@ -38,9 +45,10 @@ export default async function DrawPage({
   params: Promise<{ draw: string }>;
 }) {
   const { draw: id } = await params;
-  const draw = getDraw(id);
+  const draw = await resolveDraw(id);
   if (!draw) notFound();
-  const guideList = getGuidesForDraw(draw.id);
+  const official = draw.official;
+  const guideList = getGuidesForDraw(draw.id).filter(isPublishedGuide);
   const stories = getStoriesForDraw(draw.id);
 
   return (
@@ -57,22 +65,24 @@ export default async function DrawPage({
         <h1 className="mt-3 text-4xl font-semibold text-burgundy sm:text-5xl">{draw.label}</h1>
         <p className="mt-4 leading-8 text-charcoal/80">
           วันที่งวด {formatThaiDate(draw.date)} ·{" "}
-          {draw.status === "announced" ? "มีผลตัวอย่างในคลัง" : "ยังไม่ถึงวันประกาศผล"}
+          {official ? "มีประกาศทางการ" : "ไม่มีประกาศของวันนี้ใน API"}
         </p>
       </header>
-      <div className="mt-8">
-        <SampleNotice text={sampleNotice} />
-      </div>
 
       <section className="mt-8">
         <h2 className="text-2xl font-semibold text-burgundy">ผลรางวัล</h2>
-        {draw.prizes ? (
+        {official ? (
           <div className="mt-4">
-            <DrawResult prizes={draw.prizes} />
+            <DrawResult prizes={official.prizes} />
+            {official.pdfUrl ? (
+              <a className="mt-4 inline-block text-sm text-ruby underline underline-offset-4" href={official.pdfUrl}>
+                ไฟล์ประกาศ
+              </a>
+            ) : null}
           </div>
         ) : (
           <p className="mt-4 border border-gold/50 px-4 py-6 leading-7 text-charcoal/75">
-            งวดนี้ยังไม่มีผลในคลัง เมื่อถึงวันประกาศ ตัวเลขจะมาจากประกาศของสำนักงานสลากกินแบ่งรัฐบาล
+            วันที่นี้ไม่มีผลจากสำนักงานสลากกินแบ่งรัฐบาล
           </p>
         )}
       </section>
@@ -84,19 +94,8 @@ export default async function DrawPage({
         ) : (
           <ul className="mt-4 grid gap-4">
             {guideList.map((guide) => (
-              <li key={guide.slug} className="border border-gold/50 p-5">
-                <time className="text-sm text-charcoal/60" dateTime={guide.publishedAt}>
-                  เผยแพร่ {formatThaiDate(guide.publishedAt)}
-                </time>
-                <h3 className="mt-2 text-xl font-medium">
-                  <Link href={`/guides/${guide.slug}`} className="hover:text-ruby">
-                    {guide.title}
-                  </Link>
-                </h3>
-                <p className="mt-2 text-sm leading-7 text-charcoal/75">{guide.summary}</p>
-                <p className="mt-3 text-sm tracking-[0.12em] text-burgundy">
-                  2 ตัว {guide.twoDigit.join(" ")} · 3 ตัว {guide.threeDigit.join(" ")}
-                </p>
+              <li key={guide.slug}>
+                <GuideReviewCard guide={guide} draw={official} drawLabel={draw.label} />
               </li>
             ))}
           </ul>

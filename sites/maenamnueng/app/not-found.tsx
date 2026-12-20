@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { Container } from "@/components/ui";
 
+export const metadata = {
+  title: "ไม่พบหน้านี้",
+  robots: { index: false, follow: true },
+};
+
 export default function NotFound() {
   return (
     <Container className="pt-6 pb-16">
