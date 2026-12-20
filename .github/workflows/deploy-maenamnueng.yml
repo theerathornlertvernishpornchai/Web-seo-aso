@@ -62,8 +62,15 @@ jobs:
             printf '%s' "$FEED_KEY" > .next/standalone/news-feed.key
           fi
           cd .next/standalone
-          zip -r -q "$GITHUB_WORKSPACE/maenamnueng-standalone.zip" .
+          zip -9 -r -q "$GITHUB_WORKSPACE/maenamnueng-standalone.zip" .
           ls -lh "$GITHUB_WORKSPACE/maenamnueng-standalone.zip"
+          ZIP_BYTES=$(stat -c%s "$GITHUB_WORKSPACE/maenamnueng-standalone.zip")
+          echo "zip_bytes=${ZIP_BYTES}"
+          # Cloudflare rejects proxied uploads over 100 MiB with HTTP 413.
+          if [ "$ZIP_BYTES" -gt 99614720 ]; then
+            echo "Deploy zip is ${ZIP_BYTES} bytes, over the 95 MiB safety limit."
+            exit 1
+          fi
 
       - name: Upload to News Intake Server Deploy
         id: upload
