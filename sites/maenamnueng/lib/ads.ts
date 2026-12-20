@@ -1,10 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { connection } from "next/server";
+import { cacheLife } from "next/cache";
 
 const FEED_BASE = (process.env.NEWS_FEED_BASE_URL || "https://bluedragon-th.xyz").replace(/\/$/, "");
 const FEED_CATEGORY = process.env.NEWS_FEED_CATEGORY?.trim() || "";
-const REVALIDATE_MS = 60_000;
 
 export type AdLink = {
   id: number;
@@ -35,8 +34,6 @@ export type AdsPayload = {
   banners: AdBanner[];
 };
 
-let adsCache: { data: AdsPayload; checkedAt: number } | null = null;
-
 function readKey() {
   const fromEnv = process.env.NEWS_FEED_API_KEY?.trim();
   if (fromEnv) return fromEnv;
@@ -53,14 +50,10 @@ function readKey() {
 }
 
 export async function getAds(): Promise<AdsPayload> {
-  await connection();
+  "use cache";
+  cacheLife("minutes");
   const apiKey = readKey();
   if (!apiKey) return { links: [], banners: [] };
-
-  const now = Date.now();
-  if (adsCache && now - adsCache.checkedAt < REVALIDATE_MS) {
-    return adsCache.data;
-  }
 
   try {
     const url = new URL("/v1/ads", FEED_BASE);
@@ -69,16 +62,14 @@ export async function getAds(): Promise<AdsPayload> {
       headers: { "X-API-Key": apiKey },
       cache: "no-store",
     });
-    if (!res.ok) return adsCache?.data ?? { links: [], banners: [] };
+    if (!res.ok) return { links: [], banners: [] };
     const json = (await res.json()) as Partial<AdsPayload>;
-    const data: AdsPayload = {
+    return {
       links: Array.isArray(json.links) ? json.links : [],
       banners: Array.isArray(json.banners) ? json.banners : [],
     };
-    adsCache = { data, checkedAt: now };
-    return data;
   } catch {
-    return adsCache?.data ?? { links: [], banners: [] };
+    return { links: [], banners: [] };
   }
 }
 

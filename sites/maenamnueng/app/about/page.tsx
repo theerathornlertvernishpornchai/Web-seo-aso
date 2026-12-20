@@ -1,129 +1,391 @@
+import type { Metadata } from "next";
 import Image from "next/image";
-import { Breadcrumbs, JsonLd, PageIntro } from "@/components/editorial";
+import { Breadcrumbs, JsonLd } from "@/components/editorial";
 import { AdSlot, Container } from "@/components/ui";
-import { profile } from "@/lib/content";
+import {
+  aboutAge,
+  aboutBirthDate,
+  aboutCompanies,
+  aboutFacts,
+  aboutFaqs,
+  aboutSources,
+  aboutStats,
+  aboutTimeline,
+  aboutToc,
+  aboutUpdatedAt,
+  aboutUpdatedLabel,
+} from "@/lib/about";
+import { aiArt } from "@/lib/ai-art";
 import { pageMetadata } from "@/lib/seo";
-import { absoluteUrl, site } from "@/lib/site";
+import { absoluteUrl } from "@/lib/site";
+import styles from "./about.module.css";
 
-export const metadata = pageMetadata({
-  title: "ประวัติและข้อมูล",
-  description:
-    "ประวัติสาธารณะของแม่น้ำหนึ่งตามที่ไทยเกอร์ ซานุก และสยามรัฐบันทึกไว้ รวมชื่อจริง จังหวัด และช่องทางที่สำนักข่าวอ้างถึง",
+const title = "ประวัติแม่น้ำหนึ่ง วรัญญภัทร์ คือใคร ชื่อจริง อายุ และเส้นทางชีวิต";
+const description =
+  "รู้จักประวัติแม่น้ำหนึ่ง วรัญญภัทร์ อธิโชติสุรนันท์ หรือ ภิรดา ชื่อเดิม วันเกิด เส้นทางธุรกิจ ความเชื่อ ผลงานเพลง และเหตุการณ์สำคัญ พร้อมแหล่งอ้างอิง";
+
+const baseMetadata = pageMetadata({
+  title,
+  description,
   path: "/about",
 });
 
-const facts = [
-  { label: "ชื่อที่สำนักข่าวใช้", value: "ภิรดา ธนโชติจินดา" },
-  { label: "ชื่อที่คนเรียก", value: "แม่น้ำหนึ่ง" },
-  { label: "จังหวัด", value: "นครราชสีมา เคยอยู่ที่อำเภอด่านขุนทด" },
-  { label: "วันเกิดตามไทยเกอร์", value: "19 ธันวาคม 2536" },
-];
+export const metadata: Metadata = {
+  ...baseMetadata,
+  openGraph: {
+    ...baseMetadata.openGraph,
+    title,
+    description:
+      "จากแม่ค้าออนไลน์สู่บุคคลที่มีชื่อเสียงบนโลกโซเชียล รวมข้อมูลประวัติ ธุรกิจ ความเชื่อ และผลงาน พร้อมแหล่งอ้างอิง",
+    images: [
+      {
+        url: "/portrait-b.webp",
+        width: 840,
+        height: 840,
+        alt: "แม่น้ำหนึ่งในชุดสีแดง ยิ้มและวางมือข้างใบหน้า",
+      },
+    ],
+  },
+  twitter: {
+    ...baseMetadata.twitter,
+    images: ["/portrait-b.webp"],
+  },
+};
 
-const chapters = [
-  {
-    title: "เป็นที่รู้จักจากการไลฟ์ให้เลข",
-    text: "ซานุกแคมปัสวันที่ 10 มิถุนายน 2564 เขียนว่าเธอไลฟ์ผ่านเฟซบุ๊กเรื่องเลขเด็ดจนมีผู้ติดตามมากกว่า 4 แสนคน และเป็นที่พูดถึงในวันหวยออก ไทยเกอร์วันที่ 29 มีนาคม 2566 ระบุว่าจุดที่ทำให้ชื่อนี้ดังคือการให้แนวทางถูกถึง 8 งวดติด",
-  },
-  {
-    title: "ทำบุญและเครื่องราง",
-    text: "ทั้งซานุกและไทยเกอร์เขียนตรงกันว่าเธอโพสต์การทำบุญบ่อย ไทยเกอร์เสริมว่าก่อนเข้าวงการนี้ชีวิตค่อนข้างลำบาก และต่อมามีการขายเครื่องรางกับปี่เซียะ",
-  },
-  {
-    title: "เพจและช่องทางที่ข่าวอ้าง",
-    text: "ไทยเกอร์ระบุว่าเพจชื่อแม่น้ำหนึ่งถูกปิด แล้วช่วงที่เขียนข่าวใช้เพจภิรดา บุญนี้บารมีปู่ รวมถึงเฟซบุ๊กภิรดา ธนโชติจินดา และอินสตาแกรม @namnueng_prd สยามรัฐวันที่ 16 กุมภาพันธ์ 2565 ก็เรียกชื่อจริงชุดเดียวกัน",
-  },
-  {
-    title: "ธุรกิจที่ไทยเกอร์ระบุชื่อ",
-    text: "บทความเดียวกันระบุบริษัท 3 แห่ง คือ ภิรดา เครื่องรางความรวย 88, พี โคลทติ้ง ช็อป และแม่น้ำหนึ่ง 88 พร้อมตัวเลขมูลค่าทรัพย์สินปี 2564 มากกว่า 18.9 ล้านบาท ตามที่ไทยเกอร์เขียน",
-  },
-];
+function Ref({ id }: { id: string }) {
+  const index = aboutSources.findIndex((item) => item.id === id) + 1;
+  return (
+    <a className={styles.ref} href={`#${id}`}>
+      [{index}]
+    </a>
+  );
+}
 
-const sources = [
-  { name: "ไทยเกอร์ เปิดประวัติ 29 มี.ค. 2566", href: "https://thethaiger.com/th/news/808638/" },
-  { name: "ซานุกแคมปัส ทำความรู้จัก 10 มิ.ย. 2564", href: "https://www.sanook.com/campus/1405060/" },
-  { name: "สยามรัฐ เปิดวาร์ป 16 ก.พ. 2565", href: "https://siamrath.co.th/variety/cbbc065d-caba-438c-aa68-323d68471d64" },
-  { name: "คลิป แม่น้ำหนึ่งคือใคร", href: "https://www.youtube.com/watch?v=WO1WT34MyHA" },
-];
+function TocNav({ label }: { label: string }) {
+  return (
+    <nav aria-label={label}>
+      {aboutToc.map((item) => (
+        <a key={item.href} href={item.href}>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
 
 export default function AboutPage() {
+  const pageUrl = absoluteUrl("/about");
+
   return (
-    <Container className="pb-12 sm:pb-16">
+    <Container className={styles.page}>
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "ProfilePage",
-          name: `ประวัติ${site.name}`,
-          url: absoluteUrl("/about"),
-          mainEntity: {
-            "@type": "Person",
-            name: "ภิรดา ธนโชติจินดา",
-            alternateName: [site.name, site.nameEn],
-            description: profile.summary,
-            image: absoluteUrl(site.portrait),
-            homeLocation: "นครราชสีมา",
-          },
+          "@graph": [
+            {
+              "@type": "WebPage",
+              "@id": `${pageUrl}#webpage`,
+              url: pageUrl,
+              name: title,
+              inLanguage: "th-TH",
+              dateModified: aboutUpdatedAt,
+              mainEntity: { "@id": `${pageUrl}#person` },
+              breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
+            },
+            {
+              "@type": "Person",
+              "@id": `${pageUrl}#person`,
+              name: "วรัญญภัทร์ อธิโชติสุรนันท์",
+              alternateName: ["แม่น้ำหนึ่ง", "ภิรดา ธนโชติจินดา"],
+              birthDate: aboutBirthDate,
+              image: absoluteUrl("/portrait-b.webp"),
+              jobTitle: "ผู้ประกอบการค้าออนไลน์และอินฟลูเอนเซอร์",
+              description:
+                "บุคคลที่เป็นที่รู้จักจากการค้าออนไลน์และการเผยแพร่เรื่องราวความเชื่อผ่านสื่อสังคมออนไลน์",
+            },
+            {
+              "@type": "BreadcrumbList",
+              "@id": `${pageUrl}#breadcrumb`,
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "หน้าแรก", item: absoluteUrl("/") },
+                { "@type": "ListItem", position: 2, name: "ประวัติแม่น้ำหนึ่ง", item: pageUrl },
+              ],
+            },
+          ],
         }}
       />
-      <Breadcrumbs items={[{ href: "/", label: "หน้าแรก" }, { label: "ประวัติ" }]} />
-      <div className="mt-8 grid items-start gap-10 lg:grid-cols-[0.72fr_1.28fr]">
-        <figure>
+      <Breadcrumbs items={[{ href: "/", label: "หน้าแรก" }, { label: "ประวัติแม่น้ำหนึ่ง" }]} />
+
+      <section className={styles.hero} aria-labelledby="headline">
+        <div className={styles.heroCopy}>
+          <p className={styles.overline}>ประวัติและเส้นทางชีวิต</p>
+          <h1 id="headline">ประวัติแม่น้ำหนึ่ง</h1>
+          <p className={styles.heroName}>วรัญญภัทร์ อธิโชติสุรนันท์</p>
+          <p>
+            จากแม่ค้าออนไลน์ชาวนครราชสีมา สู่ผู้ประกอบการและอินฟลูเอนเซอร์ที่ได้รับความสนใจจากสื่อไทย
+            รู้จักเรื่องราวเบื้องหลังชื่อแม่น้ำหนึ่ง ทั้งธุรกิจ ความเชื่อและผลงาน
+            หน้านี้เรียบเรียงจากแหล่งสาธารณะ ไม่อ้างว่าเป็นเว็บไซต์ทางการหรือได้รับการรับรองจากเจ้าตัว
+          </p>
+          <div className={styles.heroActions}>
+            <a className={styles.button} href="#profile">
+              รู้จักแม่น้ำหนึ่ง
+            </a>
+            <a className={styles.buttonSecondary} href="#timeline">
+              ดูเส้นทางชีวิต
+            </a>
+          </div>
+        </div>
+        <figure className={styles.heroMedia}>
           <Image
-            src={site.portrait}
-            alt={site.portraitAlt}
+            src="/portrait-b.webp"
+            alt="แม่น้ำหนึ่งในชุดสีแดง ยิ้มและวางมือข้างใบหน้า"
             width={840}
             height={840}
-            sizes="(min-width: 1024px) 360px, 100vw"
-            className="h-auto w-full border border-gold"
+            sizes="(min-width: 768px) 42vw, 100vw"
+            preload
           />
-          <figcaption className="mt-3 text-sm leading-6 text-charcoal/60">
-            ภาพที่ใช้บนเว็บนี้เป็นภาพสาธารณะของแม่น้ำหนึ่ง ข้อเท็จจริงในหน้านี้ยกจากสำนักข่าว ไม่ได้กรอกจากคำบอกเล่าที่ไม่มีแหล่ง
-          </figcaption>
+          <figcaption>ภาพถ่ายจากคลังเว็บแม่น้ำหนึ่ง.com</figcaption>
         </figure>
-        <div>
-          <PageIntro eyebrow="ประวัติแม่น้ำหนึ่ง" title="ภิรดา ธนโชติจินดา" lede={profile.summary} />
-          <dl className="mt-8 grid gap-4 sm:grid-cols-2">
-            {facts.map((item) => (
-              <div key={item.label} className="border-t border-gold pt-3">
-                <dt className="text-xs tracking-[0.16em] text-gold uppercase">{item.label}</dt>
-                <dd className="mt-1 leading-7">{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </div>
+      </section>
 
-      <div className="mt-10">
+      <p className={styles.meta}>
+        <span>
+          อัปเดต <time dateTime={aboutUpdatedAt}>{aboutUpdatedLabel}</time>
+        </span>
+        <span aria-hidden="true">•</span>
+        <a href="#sources">อ่านแหล่งข้อมูลอ้างอิง</a>
+      </p>
+
+      <div className="mt-6">
         <AdSlot slot="about-inline" size="inline" />
       </div>
 
-      <section className="mt-12 grid gap-8">
-        {chapters.map((item) => (
-          <article key={item.title} className="border-l-4 border-burgundy bg-ivory px-5 py-4">
-            <h2 className="text-xl font-semibold text-burgundy">{item.title}</h2>
-            <p className="mt-2 leading-8 text-charcoal/85">{item.text}</p>
-          </article>
-        ))}
-      </section>
+      <details className={styles.mobileToc}>
+        <summary>สารบัญบทความ</summary>
+        <TocNav label="สารบัญมือถือ" />
+      </details>
 
-      <section className="mt-12 border border-gold/70 bg-white p-5">
-        <h2 className="text-lg font-semibold">เรื่องที่ไทยเกอร์เขียนเพิ่ม และควรอ่านจากต้นฉบับ</h2>
-        <p className="mt-2 leading-8 text-charcoal/80">
-          บทความวันที่ 29 มีนาคม 2566 ยังเขียนถึงคดีโฆษณาลิงก์เว็บพนันที่ตำรวจเข้าตรวจค้นและการไปรับทราบข้อกล่าวหา รวมถึงชีวิตครอบครัวกับรุ่ง เชื้อแอบราช บุตร 3 คน และข่าวความสัมพันธ์กับฟิล์ม พงศธร คงเพชรศักดิ์ที่ไปออกรายการโหนกระแส หน้านี้ไม่ขยายความเรื่องส่วนตัวนั้นเอง อ่านลำดับเหตุการณ์ได้จากลิงก์ไทยเกอร์
-        </p>
-      </section>
+      <div className={styles.layout}>
+        <aside className={styles.toc}>
+          <strong>สารบัญ</strong>
+          <TocNav label="สารบัญบทความ" />
+        </aside>
 
-      <section className="mt-10">
-        <h2 className="text-lg font-semibold">แหล่งที่ใช้อ้าง</h2>
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-          {sources.map((item) => (
-            <li key={item.href}>
-              <a href={item.href} rel="noopener noreferrer" className="block border border-burgundy/20 px-4 py-3 hover:border-burgundy">
-                {item.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <article aria-label="บทความประวัติแม่น้ำหนึ่ง">
+          <section className={styles.section} id="profile">
+            <h2>แม่น้ำหนึ่งคือใคร?</h2>
+            <p className={styles.intro}>
+              แม่น้ำหนึ่งเป็นผู้ประกอบการค้าออนไลน์และบุคคลที่มีชื่อเสียงบนสื่อสังคมออนไลน์ มีพื้นเพจากจังหวัดนครราชสีมา
+              เริ่มทำธุรกิจขายสินค้า ก่อนเป็นที่รู้จักจากการไลฟ์สดและเรื่องราวความเชื่อส่วนบุคคล
+              ชื่อเสียงของเธอขยายตัวอย่างมากในปี 2564 <Ref id="s2" /> <Ref id="s3" />
+            </p>
+            <div className={styles.profileGrid}>
+              <dl className={styles.facts}>
+                {aboutFacts.map((item) => (
+                  <div key={item.label}>
+                    <dt>{item.label}</dt>
+                    <dd>
+                      {item.value}
+                      {"ref" in item ? <Ref id={item.ref} /> : null}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <figure className={styles.profilePhoto}>
+                <Image
+                  src="/portrait-a.webp"
+                  alt="ภาพบุคคลแม่น้ำหนึ่งในชุดกำมะหยี่สีแดง"
+                  width={840}
+                  height={840}
+                  sizes="(min-width: 768px) 280px, 100vw"
+                />
+                <figcaption>ภาพถ่ายจากคลังเว็บแม่น้ำหนึ่ง.com</figcaption>
+              </figure>
+            </div>
+            <p className={styles.sourceNote}>ชื่อปัจจุบันอ้างอิงจากรายงานข่าวปี 2569 ไม่ใช่การตรวจทะเบียนราษฎร</p>
+          </section>
+
+          <section className={styles.section} id="origin">
+            <h2>จุดเริ่มต้นของชื่อแม่น้ำหนึ่ง</h2>
+            <div className={styles.split}>
+              <div>
+                <p>ก่อนมีชื่อเสียง เธอทำอาชีพค้าขายสินค้าผ่านอินเทอร์เน็ต เริ่มจากเสื้อชั้นในแบบติดผิวและต่อยอดสู่การจำหน่ายเครื่องรางปี่เซียะ</p>
+                <p>
+                  ในรายการโหนกระแส วันที่ 17 มิถุนายน 2564 เธอเล่าว่าผู้ติดตามเริ่มเรียกเธอว่าแม่ในช่วงตั้งครรภ์และไลฟ์ขายสินค้า
+                  เมื่อเริ่มโพสต์เรื่องความฝันและตัวเลข ชื่อแม่น้ำหนึ่งจึงกลายเป็นชื่อที่คนจดจำได้
+                  โดยเลข 8 ในชื่อเพจเป็นเลขที่เธอเชื่อว่ามีความหมายดีสำหรับตนเอง <Ref id="s2" />
+                </p>
+                <p>
+                  ความนิยมในปี 2564 เกิดขึ้นจากการสื่อสารโดยตรงกับผู้ติดตามและการนำเสนอข่าวจากสื่อหลายแห่ง
+                  อย่างไรก็ตาม คำกล่าวอ้างเกี่ยวกับความแม่นยำไม่ใช่หลักฐานว่าทำนายผลสลากในอนาคตได้
+                </p>
+              </div>
+              <figure className={styles.splitPhoto}>
+                <Image
+                  src={aiArt.lifestyle.src}
+                  alt={aiArt.lifestyle.alt}
+                  width={aiArt.lifestyle.width}
+                  height={aiArt.lifestyle.height}
+                  sizes="(min-width: 768px) 320px, 100vw"
+                />
+                <figcaption>
+                  {aiArt.lifestyle.caption} ไม่ได้นำภาพจากบทความแนวหน้าปี 2564 มาเผยแพร่ซ้ำ{" "}
+                  <Ref id="s3" />
+                </figcaption>
+              </figure>
+            </div>
+          </section>
+
+          <section className={styles.section} id="business">
+            <h2>เส้นทางธุรกิจของแม่น้ำหนึ่ง</h2>
+            <p>
+              สำนักข่าวอิศรารายงานเมื่อ 19 มิถุนายน 2564 ว่าเธอเป็นกรรมการของบริษัทที่จดทะเบียนในปี 2563 จำนวนสามแห่ง
+              ซึ่งทำกิจการค้าปลีกออนไลน์ <Ref id="s5" />
+            </p>
+            <ul className={styles.companies}>
+              {aboutCompanies.map((item) => (
+                <li key={item.name}>
+                  <strong>{item.name}</strong>
+                  <small>{item.date}</small>
+                </li>
+              ))}
+            </ul>
+            <h3>ผลประกอบการที่สื่อรายงาน</h3>
+            <p>บริษัท ภิรดา เครื่องรางความรวย 88 จำกัด • รอบบัญชีปี 2563</p>
+            <div className={styles.stats}>
+              {aboutStats.map((item) => (
+                <div key={item.label} className={styles.stat}>
+                  <span>{item.label}</span>
+                  <strong>{item.value}</strong>
+                </div>
+              ))}
+            </div>
+            <p className={styles.sourceNote}>ตัวเลขเป็นข้อมูลย้อนหลังของนิติบุคคลเดียว ไม่ใช่ทรัพย์สินส่วนบุคคลหรือผลประกอบการปัจจุบัน</p>
+          </section>
+
+          <section className={styles.section} id="faith">
+            <h2>ความศรัทธาและพญานาค</h2>
+            <figure className={`${styles.widePhoto} ${styles.faithPhoto}`}>
+              <Image
+                src={aiArt.thaiStyle.src}
+                alt={aiArt.thaiStyle.alt}
+                width={aiArt.thaiStyle.width}
+                height={aiArt.thaiStyle.height}
+                sizes="(min-width: 1024px) 420px, 100vw"
+              />
+              <figcaption>
+                {aiArt.thaiStyle.caption} ไม่ได้นำภาพข่าวรูปปั้นพญานาคจากสื่อมาเผยแพร่ซ้ำ{" "}
+                <Ref id="s3" /> <Ref id="s10" />
+              </figcaption>
+            </figure>
+            <p>
+              เธอเคยให้สัมภาษณ์ถึงการสร้างรูปปั้นพญานาคในอำเภอด่านขุนทด จังหวัดนครราชสีมา จากความตั้งใจส่วนบุคคล
+              นอกจากนี้ยังเผยแพร่ภาพกิจกรรมทางศาสนาและการทำบุญผ่านช่องทางสังคมออนไลน์ <Ref id="s2" /> <Ref id="s6" />
+            </p>
+            <p className={styles.sourceNote}>นำเสนอในฐานะเรื่องราวความเชื่อและวัฒนธรรม ไม่ใช่หลักฐานทำนายผลรางวัล</p>
+          </section>
+
+          <section className={styles.section} id="music">
+            <h2>ผลงานในวงการบันเทิง</h2>
+            <h3>หวย — Getsunova feat. แม่น้ำหนึ่ง</h3>
+            <p>
+              แม่น้ำหนึ่งร่วมร้องท่อนแรปในเพลงของวง Getsunova ซึ่งเผยแพร่มิวสิกวิดีโอวันที่ 12 มกราคม 2565
+              นอกจากนั้นยังเคยให้สัมภาษณ์ในรายการโหนกระแสและแฉ <Ref id="s7" />
+            </p>
+            <a
+              className={styles.button}
+              href="https://www.youtube.com/watch?v=OiYefM4fDhw"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              รับชมมิวสิกวิดีโอทางการ
+            </a>
+          </section>
+
+          <section className={styles.section} id="family">
+            <h2>ชีวิตครอบครัว</h2>
+            <p>
+              จากข้อมูลที่เธอเปิดเผยผ่านรายการโหนกระแสในปี 2564 เธอมีบุตรสามคน ต่อมาได้ประกาศแยกทางกับอดีตสามี
+              และมีรายงานข่าวการจดทะเบียนหย่าเมื่อวันที่ 14 กุมภาพันธ์ 2565 <Ref id="s2" /> <Ref id="s8" />
+            </p>
+            <p className={styles.sourceNote}>ไม่มีการระบุข้อมูลส่วนตัวของบุตรหรือสถานะความสัมพันธ์ล่าสุดที่ยังไม่ได้รับการยืนยัน</p>
+          </section>
+
+          <section className={styles.section} id="legal">
+            <h2>เหตุการณ์สำคัญในปี 2564</h2>
+            <p>
+              เมื่อวันที่ 15 มิถุนายน 2564 ศาลอาญามีนบุรีมีคำพิพากษาคดีโฆษณาชักชวนเล่นการพนันออนไลน์ ภายหลังการรับสารภาพ
+              มีโทษจำคุก 1 ปี 6 เดือน ปรับ 2,500 บาท รอการลงโทษจำคุก 2 ปี และคุมประพฤติ 1 ปี
+              ต่อมาเดือนตุลาคม 2564 ศาลไต่สวนและตักเตือนไม่ให้กลับไปกระทำความผิดลักษณะเดิม <Ref id="s9" /> <Ref id="s11" />
+            </p>
+            <p className={styles.sourceNote}>เป็นข้อมูลเหตุการณ์ในอดีต ไม่ใช่การระบุสถานะคดีในปัจจุบัน</p>
+          </section>
+
+          <section className={styles.section} id="timeline">
+            <h2>ไทม์ไลน์เส้นทางชีวิต</h2>
+            <ol className={styles.timeline}>
+              {aboutTimeline.map((item) => (
+                <li key={item.title}>
+                  {"datetime" in item ? <time dateTime={item.datetime}>{item.when}</time> : <time>{item.when}</time>}
+                  <h3>{item.title}</h3>
+                  <p>{item.text}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          <section className={styles.section} id="channels">
+            <h2>ช่องทางออนไลน์ที่ปรากฏในสื่อ</h2>
+            <p>
+              ชื่อบัญชีหรือเพจที่เคยถูกกล่าวถึง ได้แก่ วรัญญภัทร์ อธิโชติสุรนันท์, แม่น้ำหนึ่ง 88, ภิรดาบารมีปู่ 519 และ
+              ภิรดา บุญนี้บารมีปู่ <Ref id="s1" /> <Ref id="s6" /> <Ref id="s12" />
+            </p>
+            <ul className={styles.channelList}>
+              <li>
+                <a href="https://www.facebook.com/namwaran519/" target="_blank" rel="noopener noreferrer">
+                  Facebook วรัญญภัทร์ อธิโชติสุรนันท์
+                </a>
+              </li>
+              <li>
+                <a href="https://www.instagram.com/namnueng_prd/" target="_blank" rel="noopener noreferrer">
+                  Instagram @namnueng_prd
+                </a>
+              </li>
+            </ul>
+            <p className={styles.sourceNote}>
+              ชื่อบัญชีอาจเปลี่ยนตามช่วงเวลา หน้านี้ไม่ยืนยันว่าเป็นช่องทางทางการของบุคคล และไม่ได้ดึงรูปจากบัญชีเหล่านั้นมาเก็บบนเว็บ
+            </p>
+          </section>
+
+          <section className={`${styles.section} ${styles.faq}`} id="faq">
+            <h2>คำถามที่พบบ่อยเกี่ยวกับแม่น้ำหนึ่ง</h2>
+            {aboutFaqs.map((item) => (
+              <details key={item.question}>
+                <summary>{item.question}</summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
+          </section>
+
+          <section className={styles.section} id="sources">
+            <h2>แหล่งข้อมูลอ้างอิง</h2>
+            <p>รวบรวมจากบทสัมภาษณ์และรายงานข่าวที่เผยแพร่สาธารณะ โดยเรียบเรียงใหม่และแยกข้อเท็จจริงกับความเชื่อส่วนบุคคล</p>
+            <ol className={styles.sources}>
+              {aboutSources.map((item) => (
+                <li key={item.id} id={item.id}>
+                  <a href={item.href} target="_blank" rel="noopener noreferrer">
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <p className={styles.sourceNote}>
+              ตรวจทานข้อมูล ณ {aboutUpdatedLabel} หากพบความคลาดเคลื่อนควรตรวจสอบกับแหล่งต้นทางก่อนอัปเดต
+              อายุ {aboutAge} ปี คำนวณจากวันเกิด 19 ธันวาคม 2536
+            </p>
+          </section>
+        </article>
+      </div>
     </Container>
   );
 }

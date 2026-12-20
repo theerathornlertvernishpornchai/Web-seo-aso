@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { CheckResults } from "@/components/check-results";
+import { TicketIcon } from "@/components/icons";
 
 type Period = { date: string; label: string };
 type TicketResult = { number: string; won: boolean; rewards: string[] };
@@ -20,12 +21,12 @@ export function RewardSearch() {
 
   useEffect(() => {
     let ignore = false;
-    setError("");
     fetch(`/api/lottery-periods?year=${year}`)
       .then((response) => response.json())
       .then((data: { periods?: Period[] }) => {
         if (ignore) return;
         const next = data.periods ?? [];
+        setError("");
         setPeriods(next);
         setDate(next[0]?.date ?? "");
         setResults(null);
@@ -122,6 +123,7 @@ export function RewardSearch() {
         ))}
       </div>
       <button type="submit" className="btn-gold mt-5" disabled={pending}>
+        <TicketIcon />
         {pending ? "กำลังตรวจ" : "ตรวจผลรางวัล"}
       </button>
       {error ? <p className="mt-4 text-sm text-ruby">{error}</p> : null}

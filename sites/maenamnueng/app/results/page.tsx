@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { CheckResults } from "@/components/check-results";
+import { ResultsSkeleton } from "@/components/fetch-loading";
 import { LotteryArchive } from "@/components/lottery-archive";
 import { LotteryStage } from "@/components/lottery-stage";
 import { MonthFilter, ResultsSearch } from "@/components/results-search";
@@ -17,22 +19,32 @@ export const metadata = pageMetadata({
 
 type Props = { searchParams: Promise<{ n?: string; d?: string; m?: string; y?: string; year?: string; date?: string; month?: string }> };
 
-export default async function ResultsPage({ searchParams }: Props) {
+export default function ResultsPage({ searchParams }: Props) {
+  return (
+    <Suspense fallback={<ResultsSkeleton />}>
+      <ResultsBody searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ResultsBody({ searchParams }: Props) {
   const query = await searchParams;
   const ticket = (query.n ?? "").replace(/\D/g, "").slice(0, 6);
-  const nowYear = new Date().getFullYear();
+  const latest = await getLatestLottery();
+  const fallbackYear = latest?.date.slice(0, 4) ?? "2026";
   const requestedYear = /^\d{4}$/.test(query.year ?? "")
     ? civilYear(query.year ?? "")
     : query.d && query.m && query.y
       ? civilYear(query.y)
-      : String(nowYear);
+      : fallbackYear;
   const periods = await getDrawPeriods(requestedYear);
   const month = /^\d{2}$/.test(query.month ?? "") ? (query.month ?? "") : "";
   const requestedDate = /^\d{4}-\d{2}-\d{2}$/.test(query.date ?? "") ? query.date ?? "" : "";
   const selectedDate = requestedDate.startsWith(`${requestedYear}-`)
     ? requestedDate
     : (periods.find((period) => period.date.startsWith(`${requestedYear}-`) && (!month || period.date.slice(5, 7) === month))?.date ?? "");
-  const years = Array.from({ length: nowYear - 2017 + 1 }, (_, index) => String(nowYear - index));
+  const latestYear = Number(fallbackYear);
+  const years = Array.from({ length: latestYear - 2017 + 1 }, (_, index) => String(latestYear - index));
   const draw = selectedDate
     ? await getLotteryByDate(selectedDate.slice(8), selectedDate.slice(5, 7), selectedDate.slice(0, 4))
     : query.d && query.m && query.y
@@ -61,7 +73,12 @@ export default async function ResultsPage({ searchParams }: Props) {
           lede="เลือกงวดจากประกาศของสำนักงานสลากกินแบ่งรัฐบาล แล้วตรวจเลขกับผลรางวัลของงวดนั้น"
         />
       </div>
-      <ResultsSearch years={years} year={requestedYear} periods={periods} date={selectedDate} ticket={ticket} />
+      <div className="mt-8">
+        <ResultsSearch years={years} year={requestedYear} periods={periods} date={selectedDate} ticket={ticket} />
+      </div>
+      <div className="mt-6">
+        <AdSlot slot="results-check" size="inline" />
+      </div>
       {checked ? <CheckResults rows={[{ number: ticket, won: hits.length > 0, rewards: hits.map((hit) => hit.prize) }]} /> : null}
       {draw ? (
         <>
@@ -96,9 +113,6 @@ export default async function ResultsPage({ searchParams }: Props) {
       ) : (
         <p className="mt-8">ไม่พบผลประกาศของวันที่ที่ระบุ หรือยังดึงข้อมูลจากสำนักงานสลากไม่ได้</p>
       )}
-      <div className="my-8">
-        <AdSlot slot="results-inline" size="inline" />
-      </div>
     </Container>
   );
 }

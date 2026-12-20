@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { TicketIcon } from "@/components/icons";
 import { RewardSearch } from "@/components/reward-search";
 import { Container } from "@/components/ui";
 import { Breadcrumbs, PageIntro } from "@/components/editorial";
-import { getRecentDraws } from "@/lib/lottery";
+import { archivePathForDraw, getRecentDraws } from "@/lib/lottery";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -12,7 +13,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function ArchivePage() {
-  const draws = await getRecentDraws();
+  const draws = await getRecentDraws(12);
 
   return (
     <Container className="pb-12 sm:pb-16">
@@ -28,17 +29,15 @@ export default async function ArchivePage() {
         <RewardSearch />
       </div>
       <Link href="/results" className="results-jump">
+        <TicketIcon />
         ดูผลสลาก
-        <span aria-hidden>›</span>
       </Link>
       {draws.length === 0 ? null : (
         <ul className="mt-8 divide-y divide-gold/40 border-y border-gold/40">
           {draws.map((draw) => {
-            const [year, month, day] = draw.date.split("-");
-            const id = `${Number(year) + 543}-${month}-${day}`;
             return (
               <li key={draw.date}>
-                <Link href={`/archive/${id}`} className="grid gap-2 py-5 sm:grid-cols-[1fr_auto] sm:items-center">
+                <Link href={archivePathForDraw(draw.date)} className="grid gap-2 py-5 sm:grid-cols-[1fr_auto] sm:items-center">
                   <span>
                     <span className="block text-xl font-medium text-burgundy">{draw.label}</span>
                     <span className="mt-1 block text-sm text-charcoal/65">รางวัลที่ 1 {draw.prizes.first}</span>

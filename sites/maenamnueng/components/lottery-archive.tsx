@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ChevronDownIcon } from "@/components/icons";
 
 export type ArchiveRow = {
   date: string;
@@ -84,7 +85,7 @@ export function LotteryArchive({
       </div>
       {rest.length > 0 ? (
         <button type="button" className="lotto-more" onClick={showMore} disabled={loading} aria-label="ดูงวดก่อนหน้า">
-          <span className="lotto-more-arrow" aria-hidden />
+          <ChevronDownIcon />
         </button>
       ) : null}
     </>

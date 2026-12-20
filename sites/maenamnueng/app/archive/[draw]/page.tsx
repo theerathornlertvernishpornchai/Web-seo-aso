@@ -3,13 +3,25 @@ import { notFound } from "next/navigation";
 import { AdSlot, Container } from "@/components/ui";
 import { DrawResult } from "@/components/draw-result";
 import { Breadcrumbs } from "@/components/editorial";
-import { draws, getDraw, getGuidesForDraw, getStoriesForDraw } from "@/lib/content";
+import { GuideReviewCard } from "@/components/guide-review-card";
+import { getDraw, getGuidesForDraw, getStoriesForDraw, isPublishedGuide } from "@/lib/content";
+import { parseDrawId } from "@/lib/draws";
 import { formatThaiDate } from "@/lib/format";
 import { getLotteryByDate } from "@/lib/lottery";
 import { pageMetadata } from "@/lib/seo";
 
-export function generateStaticParams() {
-  return draws.map((draw) => ({ draw: draw.id }));
+async function resolveDraw(id: string) {
+  const parsed = parseDrawId(id);
+  if (!parsed) return null;
+  const known = getDraw(id);
+  const official = await getLotteryByDate(parsed.day, parsed.month, parsed.civilYear);
+  if (!known && !official) return null;
+  return {
+    id: parsed.id,
+    date: known?.date ?? parsed.date,
+    label: known?.label ?? official?.label ?? parsed.label,
+    official,
+  };
 }
 
 export async function generateMetadata({
@@ -18,7 +30,7 @@ export async function generateMetadata({
   params: Promise<{ draw: string }>;
 }) {
   const { draw: id } = await params;
-  const draw = getDraw(id);
+  const draw = await resolveDraw(id);
   if (!draw) return {};
   return pageMetadata({
     title: `งวด ${draw.label}`,
@@ -33,13 +45,10 @@ export default async function DrawPage({
   params: Promise<{ draw: string }>;
 }) {
   const { draw: id } = await params;
-  const draw = getDraw(id);
+  const draw = await resolveDraw(id);
   if (!draw) notFound();
-  const parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(draw.id);
-  const official = parts
-    ? await getLotteryByDate(parts[3], parts[2], String(Number(parts[1]) - 543))
-    : null;
-  const guideList = getGuidesForDraw(draw.id);
+  const official = draw.official;
+  const guideList = getGuidesForDraw(draw.id).filter(isPublishedGuide);
   const stories = getStoriesForDraw(draw.id);
 
   return (
@@ -73,7 +82,7 @@ export default async function DrawPage({
           </div>
         ) : (
           <p className="mt-4 border border-gold/50 px-4 py-6 leading-7 text-charcoal/75">
-            วันที่นี้ไม่มีผลจากสำนักงานสลากกินแบ่งรัฐบาล งวดกลางเดือนธันวาคม 2569 เลื่อนไปประกาศวันที่ 17
+            วันที่นี้ไม่มีผลจากสำนักงานสลากกินแบ่งรัฐบาล
           </p>
         )}
       </section>
@@ -85,19 +94,8 @@ export default async function DrawPage({
         ) : (
           <ul className="mt-4 grid gap-4">
             {guideList.map((guide) => (
-              <li key={guide.slug} className="border border-gold/50 p-5">
-                <time className="text-sm text-charcoal/60" dateTime={guide.publishedAt}>
-                  เผยแพร่ {formatThaiDate(guide.publishedAt)}
-                </time>
-                <h3 className="mt-2 text-xl font-medium">
-                  <Link href={`/guides/${guide.slug}`} className="hover:text-ruby">
-                    {guide.title}
-                  </Link>
-                </h3>
-                <p className="mt-2 text-sm leading-7 text-charcoal/75">{guide.summary}</p>
-                <p className="mt-3 text-sm tracking-[0.12em] text-burgundy">
-                  2 ตัว {guide.twoDigit.join(" ")} · 3 ตัว {guide.threeDigit.join(" ")}
-                </p>
+              <li key={guide.slug}>
+                <GuideReviewCard guide={guide} draw={official} drawLabel={draw.label} />
               </li>
             ))}
           </ul>

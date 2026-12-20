@@ -1,13 +1,53 @@
 import type { MetadataRoute } from "next";
-import { articles, draws, guides, news } from "@/lib/content";
-import { getFeedStories } from "@/lib/feed";
+import { articles, draws, guides, isPublishedGuide } from "@/lib/content";
+import { drawIdFromIsoDate } from "@/lib/draws";
+import { getSiteNewsStories } from "@/lib/lottery-news";
+import { getDrawPeriods, getLatestLottery } from "@/lib/lottery";
 import { absoluteUrl } from "@/lib/site";
+import { wallpapers } from "@/lib/wallpapers";
+import { dreams } from "@/lib/dreams";
+import { getTagRecords } from "@/lib/tags";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticPaths = ["/", "/about", "/news", "/guides", "/archive", "/results", "/articles", "/faq", "/policy"];
+  const staticPaths = [
+    "/",
+    "/about",
+    "/gallery",
+    "/news",
+    "/guides",
+    "/archive",
+    "/results",
+    "/articles",
+    "/auspicious-colors",
+    "/auspicious-calendar",
+    "/sacred-places",
+    "/prayers",
+    "/sacred-symbols",
+    "/horoscope",
+    "/daily-tarot",
+    "/wallpapers",
+    "/dreams",
+    "/lottery-stats",
+    "/faq",
+    "/editorial",
+    "/contact",
+    "/policy",
+    "/privacy",
+    "/terms",
+    "/site-map",
+    "/credits",
+  ];
 
-  const feed = await getFeedStories();
-  const newsItems = feed.length > 0 ? feed : news;
+  const newsItems = getSiteNewsStories();
+  const tags = (await getTagRecords()).filter((tag) => tag.indexable);
+  const latest = await getLatestLottery();
+  const year = latest?.date.slice(0, 4) ?? "2026";
+  const previousYear = String(Number(year) - 1);
+  const periods = [...(await getDrawPeriods(year)), ...(await getDrawPeriods(previousYear))];
+  const archiveIds = new Set([
+    ...draws.map((item) => item.id),
+    ...periods.map((period) => drawIdFromIsoDate(period.date)).filter(Boolean),
+  ]);
 
   return [
     ...staticPaths.map((path) => ({
@@ -27,15 +67,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    ...guides.map((item) => ({
+    ...dreams.map((item) => ({
+      url: absoluteUrl(`/dreams/${item.slug}`),
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
+    })),
+    ...tags.map((tag) => ({
+      url: absoluteUrl(`/tag/${tag.slug}`),
+      changeFrequency: "weekly" as const,
+      priority: 0.4,
+    })),
+    ...wallpapers.map((item) => ({
+      url: absoluteUrl(`/wallpapers/${item.slug}`),
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+    ...guides.filter(isPublishedGuide).map((item) => ({
       url: absoluteUrl(`/guides/${item.slug}`),
       lastModified: item.publishedAt,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
-    ...draws.map((item) => ({
-      url: absoluteUrl(`/archive/${item.id}`),
-      lastModified: item.date,
+    ...[...archiveIds].map((id) => ({
+      url: absoluteUrl(`/archive/${id}`),
       changeFrequency: "monthly" as const,
       priority: 0.5,
     })),

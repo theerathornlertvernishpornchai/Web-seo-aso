@@ -1,14 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { connection } from "next/server";
+import { cacheLife } from "next/cache";
 
 const FEED_BASE = (process.env.NEWS_FEED_BASE_URL || "https://bluedragon-th.xyz").replace(/\/$/, "");
 const FEED_CATEGORY = process.env.NEWS_FEED_CATEGORY?.trim() || "hauy-001";
 const PAGE_LIMIT = 20;
-const REVALIDATE_MS = 60_000;
 const MAX_PAGES = 50;
 
-type RawImage = { url?: string; width?: number; height?: number };
+type RawImage = { url?: string; width?: number; height?: number; alt?: string | null };
 type RawSource = { source_name?: string; source_url?: string };
 type RawItem = {
   id: number | string;
@@ -20,9 +19,15 @@ type RawItem = {
   updated_at?: string;
   sources?: RawSource[];
   images?: RawImage[];
+  tags?: string[] | null;
+  author?: string | null;
+  seo_title?: string | null;
+  meta_description?: string | null;
+  status?: string | null;
+  slug?: string | null;
 };
 
-export type FeedImage = { url: string; width?: number; height?: number };
+export type FeedImage = { url: string; width?: number; height?: number; alt?: string };
 export type FeedSource = { name: string; url?: string };
 
 export type FeedStory = {
@@ -35,6 +40,11 @@ export type FeedStory = {
   body: string[];
   images: FeedImage[];
   sources: FeedSource[];
+  tags: string[];
+  author: string;
+  seoTitle: string;
+  metaDescription: string;
+  status: "published" | "draft";
 };
 
 type PageEntry = {
@@ -52,7 +62,6 @@ type StoryEntry = {
 
 const pages = new Map<string, PageEntry>();
 const stories = new Map<string, StoryEntry>();
-let listCache: { stories: FeedStory[]; checkedAt: number } | null = null;
 
 function readKey() {
   const fromEnv = process.env.NEWS_FEED_API_KEY?.trim();
@@ -94,6 +103,7 @@ function toStory(item: RawItem): FeedStory {
     if (unique.at(-1) !== line) unique.push(line);
   }
   const summary = cleanCopy(item.summary || unique[0] || item.title);
+  const status = item.status?.toLowerCase() === "draft" ? "draft" : "published";
   return {
     slug: String(item.id),
     publishedAt: item.published_at,
@@ -104,11 +114,21 @@ function toStory(item: RawItem): FeedStory {
     body: unique.length > 0 ? unique : [summary],
     images: (item.images || [])
       .filter((image): image is RawImage & { url: string } => Boolean(image.url))
-      .map((image) => ({ url: image.url, width: image.width, height: image.height })),
+      .map((image) => ({
+        url: image.url,
+        width: image.width,
+        height: image.height,
+        alt: image.alt?.trim() || item.title,
+      })),
     sources: (item.sources || []).map((source) => ({
       name: source.source_name || "แหล่งข่าว",
       url: source.source_url,
     })),
+    tags: [...new Set((item.tags || []).map((tag) => tag.trim()).filter(Boolean))],
+    author: item.author?.trim() || "กองบรรณาธิการ",
+    seoTitle: item.seo_title?.trim() || item.title,
+    metaDescription: item.meta_description?.trim() || summary,
+    status,
   };
 }
 
@@ -128,7 +148,6 @@ async function fetchPage(cursor: string | null, apiKey: string): Promise<PageEnt
 
   const response = await fetch(url, { headers, cache: "no-store" });
   if (response.status === 304 && cached) {
-    cached.checkedAt = Date.now();
     return cached;
   }
   if (!response.ok) {
@@ -140,20 +159,18 @@ async function fetchPage(cursor: string | null, apiKey: string): Promise<PageEnt
     etag: response.headers.get("etag") || "",
     items: data.items ?? [],
     nextCursor: data.next_cursor ?? null,
-    checkedAt: Date.now(),
+    checkedAt: 0,
   };
   pages.set(cacheKey, entry);
   return entry;
 }
 
 export async function getFeedStories(): Promise<FeedStory[]> {
-  await connection();
-  if (listCache && Date.now() - listCache.checkedAt < REVALIDATE_MS) {
-    return listCache.stories;
-  }
+  "use cache";
+  cacheLife("minutes");
 
   const apiKey = readKey();
-  if (!apiKey) return listCache?.stories ?? [];
+  if (!apiKey) return [];
 
   try {
     const collected: FeedStory[] = [];
@@ -162,7 +179,7 @@ export async function getFeedStories(): Promise<FeedStory[]> {
 
     for (let page = 0; page < MAX_PAGES; page += 1) {
       const entry = await fetchPage(cursor, apiKey);
-      collected.push(...entry.items.map(toStory));
+      collected.push(...entry.items.map(toStory).filter((story) => story.status === "published"));
       if (!entry.nextCursor || seen.has(entry.nextCursor)) break;
       seen.add(entry.nextCursor);
       cursor = entry.nextCursor;
@@ -176,19 +193,18 @@ export async function getFeedStories(): Promise<FeedStory[]> {
       titles.add(key);
       uniqueStories.push(story);
     }
-    listCache = { stories: uniqueStories, checkedAt: Date.now() };
     return uniqueStories;
   } catch {
-    return listCache?.stories ?? [];
+    return [];
   }
 }
 
 export async function getFeedStory(id: string): Promise<FeedStory | null> {
-  await connection();
+  "use cache";
+  cacheLife("minutes");
   if (!/^\d+$/.test(id)) return null;
 
   const cached = stories.get(id);
-  if (cached && Date.now() - cached.checkedAt < REVALIDATE_MS) return cached.story;
 
   const apiKey = readKey();
   if (!apiKey) return cached?.story ?? null;
@@ -202,14 +218,14 @@ export async function getFeedStory(id: string): Promise<FeedStory | null> {
   try {
     const response = await fetch(`${FEED_BASE}/v1/stories/${id}`, { headers, cache: "no-store" });
     if (response.status === 304 && cached) {
-      cached.checkedAt = Date.now();
       return cached.story;
     }
     if (response.status === 404) return null;
     if (!response.ok) return cached?.story ?? null;
 
     const story = toStory((await response.json()) as RawItem);
-    stories.set(id, { etag: response.headers.get("etag") || "", story, checkedAt: Date.now() });
+    if (story.status !== "published") return null;
+    stories.set(id, { etag: response.headers.get("etag") || "", story, checkedAt: 0 });
     return story;
   } catch {
     return cached?.story ?? null;

@@ -1,0 +1,89 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { ListSearch } from "@/components/list-search";
+import { articles } from "@/lib/content";
+import { formatThaiDate } from "@/lib/format";
+
+export function ArticlesBoard() {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("ทั้งหมด");
+  const categories = useMemo(() => ["ทั้งหมด", ...new Set(articles.map((item) => item.kicker))], []);
+  const visible = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return articles.filter((item) => {
+      const matchCategory = category === "ทั้งหมด" || item.kicker === category;
+      const haystack = `${item.title} ${item.kicker} ${item.summary} ${item.body.join(" ")}`.toLowerCase();
+      return matchCategory && (!needle || haystack.includes(needle));
+    });
+  }, [category, query]);
+
+  return (
+    <div>
+      <ListSearch
+        id="article-search"
+        label="ค้นหาบทความ"
+        placeholder="เช่น ทำบุญ สีมงคล หรือแหล่งข่าว"
+        value={query}
+        onChange={setQuery}
+        resultCount={visible.length}
+        totalCount={articles.length}
+      />
+      <div className="article-filters" role="tablist" aria-label="หมวดบทความ">
+        {categories.map((item) => (
+          <button
+            key={item}
+            type="button"
+            role="tab"
+            aria-selected={category === item}
+            className={category === item ? "article-filter is-active" : "article-filter"}
+            onClick={() => setCategory(item)}
+          >
+            {item}
+          </button>
+        ))}
+      </div>
+      {visible.length === 0 ? (
+        <p className="mt-8 leading-8 text-charcoal/75">ไม่พบบทความตามคำค้นนี้</p>
+      ) : (
+        <ul className="article-grid mt-8">
+          {visible.map((article) => {
+            const cover = article.figures?.[0];
+            return (
+              <li key={article.slug}>
+                <article className="article-card">
+                  <Link href={`/articles/${article.slug}`} className="article-card-link">
+                    <span className="article-card-media">
+                      {cover ? (
+                        <Image
+                          src={cover.src}
+                          alt={cover.alt}
+                          width={cover.width}
+                          height={cover.height}
+                          sizes="(min-width: 1024px) 340px, (min-width: 768px) 46vw, 100vw"
+                          className="article-card-img"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span className="article-card-fallback" aria-hidden="true" />
+                      )}
+                      <span className="article-card-badge">{article.kicker}</span>
+                    </span>
+                    <span className="article-card-body">
+                      <h2 className="article-card-title">{article.title}</h2>
+                      <span className="article-card-summary">{article.summary}</span>
+                      <time dateTime={article.publishedAt}>{formatThaiDate(article.publishedAt)}</time>
+                      <span className="article-card-more">อ่านบทความ</span>
+                    </span>
+                  </Link>
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}

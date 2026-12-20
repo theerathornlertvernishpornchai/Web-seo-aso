@@ -2,12 +2,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Container } from "@/components/ui";
 import { Breadcrumbs, PageIntro } from "@/components/editorial";
+import { SearchIcon } from "@/components/icons";
 import { searchContent } from "@/lib/search";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "ค้นหาข้อมูล",
-  description: "ค้นหาข่าว แนวทางเลข บทความ งวด และคำถามบนเว็บแม่น้ำหนึ่ง",
+  description: "ค้นหาสีมงคล วันพระ สถานที่ บทสวด ข่าว บทความ และผลสลากบนเว็บแม่น้ำหนึ่ง",
   path: "/search",
   noIndex: true,
 });
@@ -38,10 +39,11 @@ async function SearchResults({
           name="q"
           type="search"
           defaultValue={query}
-          placeholder="เช่น 1 ธันวาคม, เลขท้าย 2 ตัว, นโยบาย"
+          placeholder="เช่น วันพระ, คำชะโนด, สีมงคล"
           className="h-12 flex-1 border border-gold/70 bg-white px-4 text-base"
         />
-        <button type="submit" className="h-12 bg-ruby px-6 text-sm font-medium text-ivory">
+        <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 bg-ruby px-6 text-sm font-medium text-ivory">
+          <SearchIcon />
           ค้นหา
         </button>
       </form>
@@ -51,12 +53,12 @@ async function SearchResults({
         </p>
       ) : (
         <p className="mt-6 text-sm leading-7 text-charcoal/70">
-          ค้นได้จากชื่องวด หัวข้อข่าว บทความ เลขในแนวทางเลข และคำถามที่พบบ่อย
+          ค้นได้จากสีมงคล วันพระ สถานที่ บทสวด ข่าว บทความ แนวทางเลข และคำถามที่พบบ่อย
         </p>
       )}
       <ul className="mt-4 divide-y divide-gold/40 border-y border-gold/40">
         {hits.map((hit) => (
-          <li key={hit.href} className="py-5">
+          <li key={`${hit.href}-${hit.title}`} className="py-5">
             <p className="text-xs tracking-[0.16em] text-gold uppercase">{hit.kind}</p>
             <h2 className="mt-1 text-xl font-medium">
               <Link href={hit.href} className="hover:text-ruby">
@@ -83,7 +85,7 @@ export default function SearchPage({
         <PageIntro
           eyebrow="ค้นหา"
           title="ค้นหาข้อมูล"
-          lede="ค้นข้ามข่าว แนวทางเลข ผลย้อนหลัง บทความ และคำถามที่พบบ่อยในคลังของแม่น้ำหนึ่ง"
+          lede="ค้นข้ามเครื่องมือมงคล ข่าว บทความ แนวทางเลข ผลย้อนหลัง และคำถามที่พบบ่อย"
         />
       </div>
       <Suspense

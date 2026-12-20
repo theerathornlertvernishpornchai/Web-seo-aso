@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [480, 640, 750],
+    deviceSizes: [480, 640, 750, 1080],
     imageSizes: [256, 384, 420],
   },
   experimental: {

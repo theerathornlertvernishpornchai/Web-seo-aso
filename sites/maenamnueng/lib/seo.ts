@@ -34,14 +34,21 @@ export function pageMetadata({
       locale: site.locale,
       type,
       siteName: site.name,
-      images: [{ url: site.portrait, alt: site.portraitAlt }],
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: `${site.name} มงคลทุกวัน`,
+        },
+      ],
       ...(publishedTime ? { publishedTime } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [site.portrait],
+      images: ["/opengraph-image"],
     },
   };
 }

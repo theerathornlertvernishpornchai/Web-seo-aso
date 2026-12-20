@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { TicketIcon } from "@/components/icons";
 
 type Period = { date: string; label: string };
 type MonthOption = { value: string; label: string };
@@ -59,6 +60,7 @@ export function ResultsSearch({
         ))}
       </select>
       <button type="submit" disabled={loading}>
+        <TicketIcon />
         {loading ? "กำลังโหลดงวด" : "ตรวจผลรางวัล"}
       </button>
     </form>

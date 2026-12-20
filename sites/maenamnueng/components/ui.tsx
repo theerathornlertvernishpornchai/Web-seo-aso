@@ -1,18 +1,41 @@
 import type { ReactNode } from "react";
 import { getAds, pickBannerForSlot, toPlayableVideo } from "@/lib/ads";
 
-const heights = {
-  leaderboard: "min-h-[90px] sm:min-h-[110px]",
-  inline: "min-h-[120px]",
-  rectangle: "min-h-[250px] sm:min-h-[280px]",
-} as const;
+const AD_TARGET_URL = "https://app.xn--72c9aa4a3c0b4a1f0cfg2c.com/";
+
+type AdSize = "leaderboard" | "inline" | "rectangle";
+
+const ARTICLE_AD_SLOTS = new Set(["news-article", "article-inline", "about-inline"]);
+const AD_ALT = "ตรวจหวย ตรวจลอตเตอรี่ กรอกเลขหรือสแกน QR Code";
+
+function localLotteryBanner(slot: string, size: AdSize) {
+  if (size === "rectangle" || slot === "guide-sidebar") {
+    return {
+      kind: "sidebar",
+      desktop: { src: "/ads/lottery-check/sidebar-300x250.webp", width: 300, height: 250 },
+      mobile: { src: "/ads/lottery-check/mobile-640x200.webp", width: 640, height: 200 },
+    };
+  }
+  if (ARTICLE_AD_SLOTS.has(slot)) {
+    return {
+      kind: "article",
+      desktop: { src: "/ads/lottery-check/article-728x180.webp", width: 728, height: 180 },
+      mobile: { src: "/ads/lottery-check/mobile-640x200.webp", width: 640, height: 200 },
+    };
+  }
+  return {
+    kind: "wide",
+    desktop: { src: "/ads/lottery-check/wide-1200x300.webp", width: 1200, height: 300 },
+    mobile: { src: "/ads/lottery-check/mobile-640x200.webp", width: 640, height: 200 },
+  };
+}
 
 export async function AdSlot({
   slot,
   size = "leaderboard",
 }: {
   slot: string;
-  size?: keyof typeof heights;
+  size?: AdSize;
 }) {
   const { banners } = await getAds();
   const banner = pickBannerForSlot(banners, slot, size);
@@ -79,14 +102,28 @@ export async function AdSlot({
     );
   }
 
+  const local = localLotteryBanner(slot, size);
   return (
     <aside
       aria-label={`พื้นที่โฆษณา ${slot}`}
       data-ad-slot={slot}
-      className={`flex items-center justify-center border border-dashed border-gold/80 bg-gold/10 px-4 text-center text-xs tracking-[0.14em] text-burgundy/80 ${heights[size]}`}
+      data-ad-size={local.kind}
+      className={`ad-preview is-${local.kind}`}
     >
-      พื้นที่โฆษณา
-      <span className="sr-only">ตำแหน่ง {slot} แยกจากเนื้อหาบรรณาธิการ</span>
+      <p className="ad-preview-label">โฆษณา</p>
+      <a href={AD_TARGET_URL} className="ad-preview-link" target="_blank" rel="noopener noreferrer">
+        <picture>
+          <source media="(max-width: 767px)" srcSet={local.mobile.src} width={local.mobile.width} height={local.mobile.height} />
+          <img
+            src={local.desktop.src}
+            alt={AD_ALT}
+            width={local.desktop.width}
+            height={local.desktop.height}
+            loading="lazy"
+            className="ad-preview-img"
+          />
+        </picture>
+      </a>
     </aside>
   );
 }

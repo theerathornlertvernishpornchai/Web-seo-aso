@@ -1,18 +1,22 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { AdSlot, Container } from "@/components/ui";
 import { Breadcrumbs, PageIntro } from "@/components/editorial";
-import { getDraw, guides } from "@/lib/content";
-import { formatThaiDate } from "@/lib/format";
+import { GuideReviewSkeleton } from "@/components/fetch-loading";
+import { GuidesBoard } from "@/components/guide-draw-board";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "แนวทางเลขที่เผยแพร่",
+  title: "แนวทางเลขที่เคยเผยแพร่",
   description:
-    "คลังแนวทางเลขที่แม่น้ำหนึ่งเคยเผยแพร่ แยกตามงวด พร้อมวันที่และแหล่งอ้างอิงให้ตรวจสอบได้",
+    "ดูแนวทางเลขที่สื่อรายงานในชื่อแม่น้ำหนึ่งย้อนหลัง 6 งวด เทียบกับผลประกาศของสำนักงานสลากกินแบ่งรัฐบาล และเลื่อนดูงวดก่อนหน้า งวดปัจจุบัน และงวดถัดไปได้ในหน้าเดียว",
   path: "/guides",
 });
 
-export default function GuidesPage() {
+export default function GuidesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ draw?: string }>;
+}) {
   return (
     <Container className="pb-12 sm:pb-16">
       <Breadcrumbs items={[{ href: "/", label: "หน้าแรก" }, { label: "แนวทางเลข" }]} />
@@ -20,47 +24,12 @@ export default function GuidesPage() {
         <PageIntro
           eyebrow="แนวทางเลข"
           title="แนวทางเลขที่เคยเผยแพร่"
-          lede="รายการที่ยังไม่มีแหล่งเผยแพร่จะไม่แสดงตัวเลข ผลรางวัลอยู่ที่หน้าผลสลากและใช้ประกาศทางการ"
+          lede="รวมแนวทางที่สื่อภายนอกรายงานไว้ก่อนวันออกรางวัล แล้วเทียบกับผลจริงในหน้าเดียว เลือกงวดย้อนกลับ ปัจจุบัน หรือถัดไปได้ทันที"
         />
       </div>
-      <ul className="mt-8 grid gap-5">
-        {guides.map((guide) => {
-          const draw = getDraw(guide.drawId);
-          return (
-            <li key={guide.slug} className="border border-gold/50 bg-white p-5 sm:p-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-charcoal/60">
-                <span>{draw ? `งวด ${draw.label}` : guide.drawId}</span>
-                <time dateTime={guide.publishedAt}>{formatThaiDate(guide.publishedAt)}</time>
-              </div>
-              <h2 className="mt-3 text-2xl leading-snug font-semibold text-burgundy">
-                <Link href={`/guides/${guide.slug}`} className="hover:text-ruby">
-                  {guide.title}
-                </Link>
-              </h2>
-              <p className="mt-3 leading-7 text-charcoal/75">{guide.summary}</p>
-              {guide.twoDigit.length > 0 || guide.threeDigit.length > 0 ? (
-              <dl className="mt-5 grid gap-4 sm:grid-cols-2">
-                <div>
-                  <dt className="text-xs tracking-[0.14em] text-gold uppercase">เลขท้าย 2 ตัว</dt>
-                  <dd className="mt-1 text-2xl tracking-[0.16em] text-charcoal">
-                    {guide.twoDigit.join("  ")}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs tracking-[0.14em] text-gold uppercase">เลข 3 ตัว</dt>
-                  <dd className="mt-1 text-2xl tracking-[0.08em] text-charcoal">
-                    {guide.threeDigit.join("  ")}
-                  </dd>
-                </div>
-              </dl>
-              ) : null}
-              <p className="mt-4 text-sm text-charcoal/60">
-                {guide.sources.length} แหล่งอ้างอิง · {guide.sources[0]?.publisher}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
+      <Suspense fallback={<GuideReviewSkeleton />}>
+        <GuidesBoard searchParams={searchParams} />
+      </Suspense>
       <div className="mt-8">
         <AdSlot slot="guides-inline" size="inline" />
       </div>

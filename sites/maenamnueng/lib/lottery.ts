@@ -1,5 +1,6 @@
-import { connection } from "next/server";
+import { cacheLife } from "next/cache";
 import type { Prizes } from "@/lib/content";
+import { drawIdFromIsoDate } from "@/lib/draws";
 
 const LATEST_URL = "https://www.glo.or.th/api/lottery/getLatestLottery";
 const BY_DATE_URL = "https://www.glo.or.th/api/checking/getLotteryResult";
@@ -95,7 +96,8 @@ function toDraw(raw: RawResponse): LotteryDraw | null {
 }
 
 async function postLottery(url: string, body?: unknown): Promise<LotteryDraw | null> {
-  await connection();
+  "use cache";
+  cacheLife("minutes");
   try {
     const response = await fetch(url, {
       method: "POST",
@@ -140,18 +142,26 @@ export function getLotteryByDate(day: string, month: string, year: string) {
   });
 }
 
-const recentDates = [
-  ["17", "12", "2026"],
-  ["01", "12", "2026"],
-  ["16", "11", "2026"],
-  ["01", "11", "2026"],
-  ["16", "10", "2026"],
-  ["01", "10", "2026"],
-] as const;
+export async function getRecentDrawPeriods(limit = 3): Promise<DrawPeriod[]> {
+  const latest = await getLatestLottery();
+  const year = latest?.date.slice(0, 4) ?? "2026";
+  const periods = [...(await getDrawPeriods(year)), ...(await getDrawPeriods(String(Number(year) - 1)))]
+    .sort((left, right) => right.date.localeCompare(left.date))
+    .filter((period, index, list) => list.findIndex((item) => item.date === period.date) === index);
+  return periods.slice(0, limit);
+}
 
-export async function getRecentDraws() {
-  const found = await Promise.all(recentDates.map(([day, month, year]) => getLotteryByDate(day, month, year)));
-  return found.filter((draw): draw is LotteryDraw => Boolean(draw));
+export async function getRecentDraws(limit = 6) {
+  const latest = await getLatestLottery();
+  const year = latest?.date.slice(0, 4) ?? "2026";
+  const periods = (await getDrawPeriods(year)).sort((left, right) => right.date.localeCompare(left.date));
+  const dates = periods.slice(0, limit).map((period) => period.date);
+  if (dates.length === 0 && latest) return [latest];
+  return getDrawsForDates(dates);
+}
+
+export function archivePathForDraw(date: string) {
+  return `/archive/${drawIdFromIsoDate(date)}`;
 }
 
 export function thaiMonthLabel(month: string) {
@@ -172,6 +182,8 @@ export type DrawPeriod = { date: string; label: string };
 export type OfficialTicketResult = { number: string; won: boolean; rewards: string[] };
 
 async function postJson(url: string, body: unknown) {
+  "use cache";
+  cacheLife("minutes");
   const response = await fetch(url, {
     method: "POST",
     headers: {
@@ -185,6 +197,15 @@ async function postJson(url: string, body: unknown) {
   });
   if (!response.ok) return null;
   return response.json();
+}
+
+export async function getNextDrawPeriod(afterDate?: string): Promise<DrawPeriod | null> {
+  const latestDate = afterDate || (await getLatestLottery())?.date || "";
+  const year = latestDate.slice(0, 4) || "2026";
+  const periods = [...(await getDrawPeriods(year)), ...(await getDrawPeriods(String(Number(year) + 1)))].sort((left, right) =>
+    left.date.localeCompare(right.date),
+  );
+  return periods.find((period) => !latestDate || period.date > latestDate) ?? null;
 }
 
 export async function getDrawPeriods(year: string): Promise<DrawPeriod[]> {
@@ -207,6 +228,8 @@ export async function getDrawPeriods(year: string): Promise<DrawPeriod[]> {
 }
 
 export async function checkOfficialTickets(periodDate: string, numbers: string[]): Promise<OfficialTicketResult[] | null> {
+  "use cache";
+  cacheLife("minutes");
   const tickets = [...new Set(numbers.map((value) => value.replace(/\D/g, "")).filter((value) => /^\d{6}$/.test(value)))].slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(periodDate) || tickets.length === 0) return [];
   const data = (await postJson(CHECK_URL, {
