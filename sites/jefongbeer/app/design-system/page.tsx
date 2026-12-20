@@ -13,11 +13,15 @@ import {
   Select,
   Skeleton,
 } from "@/components/v2";
+import { GuideCard } from "@/components/v2/guide-card";
+import { groupGuidesByDraw } from "@/lib/guides";
 import { getLatestLottery } from "@/lib/lottery";
 import { site } from "@/lib/site";
 import { assertDesignSystemPreview } from "@/lib/v2/preview-gate";
+import { previewGuideFixtures } from "@/lib/v2/preview-guide-fixtures";
 import { previewNewsFixtures } from "@/lib/v2/preview-news-fixtures";
 import { tokens } from "@/lib/v2/tokens";
+import "../v2/guides.css";
 
 const swatches = [
   { name: "Primary", value: tokens.color.primary },
@@ -159,6 +163,30 @@ export default async function DesignSystemPage() {
           <ErrorState
             title="โหลดข่าวตัวอย่างไม่สำเร็จ"
             description="Error State นี้คงไว้สำหรับตรวจรับเมื่อการแสดงรายการข่าวไม่สำเร็จ"
+          />
+        </section>
+
+        <section className="fbv2-stack" aria-labelledby="guide-heading">
+          <h2 id="guide-heading">Guide Card</h2>
+          <p>ชุดนี้เป็น TEST DATA / ข้อมูลตัวอย่าง สำหรับตรวจสถานะของ Guide Card เท่านั้น ไม่ใช่บันทึกจริงและไม่แสดงบนหน้าสาธารณะ</p>
+          {previewGuideFixtures.map((fixture, index) => {
+            const { groups } = groupGuidesByDraw([fixture.record]);
+            const group = groups[0];
+            return (
+              <div key={fixture.caseName} id={`guide-fixture-${index}`} className="fbv2-fixture">
+                <Badge tone="accent">TEST DATA · {fixture.caseName}</Badge>
+                {group ? (
+                  <GuideCard entry={group.entries[0]} drawLabel={group.drawLabel} drawIso={group.drawIso} />
+                ) : (
+                  <p>ข้อมูลไม่ถูกต้อง จึงไม่แสดงการ์ด</p>
+                )}
+              </div>
+            );
+          })}
+          <EmptyState
+            title="ยังไม่มีแนวทางที่บันทึกไว้"
+            description="Empty State นี้ใช้เมื่อไม่มีบันทึกแนวทางที่ถูกต้องให้แสดง"
+            action={<Button href="/">กลับหน้าแรก</Button>}
           />
         </section>
 

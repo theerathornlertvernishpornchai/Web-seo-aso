@@ -4,6 +4,7 @@ import { HomeAdSlot } from "@/components/home-ad-slot";
 import { HomePortrait } from "@/components/home-portrait";
 import { Button, EmptyState, ErrorState, NewsCard, ResultCard } from "@/components/v2";
 import { getFeedStoriesState } from "@/lib/feed";
+import { isUnavailableSource, UNAVAILABLE_SOURCE_STATUS } from "@/lib/guides";
 import { getLatestLottery } from "@/lib/lottery";
 import { guides, principles, site } from "@/lib/site";
 import "./v2/components.css";
@@ -100,11 +101,19 @@ export default async function HomePage() {
                     <li key={chip}>{chip}</li>
                   ))}
                 </ul>
-                <p>
-                  <a href={item.href} rel="noopener noreferrer">
-                    {item.source}
-                  </a>
-                </p>
+                {isUnavailableSource(item.href) ? (
+                  <p>
+                    <strong>{item.source}</strong>
+                    <br />
+                    {UNAVAILABLE_SOURCE_STATUS}
+                  </p>
+                ) : (
+                  <p>
+                    <a href={item.href} rel="noopener noreferrer">
+                      {item.source}
+                    </a>
+                  </p>
+                )}
               </article>
             ))}
           </div>
