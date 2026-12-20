@@ -6,9 +6,13 @@ const AD_TARGET_URL = "https://app.xn--72c9aa4a3c0b4a1f0cfg2c.com/";
 type AdSize = "leaderboard" | "inline" | "rectangle";
 
 const ARTICLE_AD_SLOTS = new Set(["news-article", "article-inline", "about-inline"]);
-const AD_ALT = "ตรวจหวย ตรวจลอตเตอรี่ เช็กผลรางวัลตามงวด";
 const AD_COLORS = ["blue", "green", "red"] as const;
 type AdColor = (typeof AD_COLORS)[number];
+const AD_ALT: Record<AdColor, string> = {
+  blue: "ตรวจหวยงวดล่าสุด เช็กเลขสลากของคุณ ดูผลรางวัลตามงวด",
+  green: "สลากของคุณ ตรงรางวัลไหม? ตรวจผลสลากตามงวด",
+  red: "ติดตามผลสลาก งวดล่าสุด ตรวจหวยและผลรางวัล",
+};
 
 const SLOT_COLORS: Record<string, AdColor> = {
   "home-lottery": "blue",
@@ -32,8 +36,17 @@ function colorForSlot(slot: string): AdColor {
   return AD_COLORS[hash];
 }
 
-function bannerSrc(color: AdColor, file: string) {
-  return `/ads/lottery-check/${color}/${file}`;
+function bannerSrc(color: AdColor, motion: "animated" | "static", file: string) {
+  return `/ads/lottery-check/${color}/${motion}/${file}`;
+}
+
+function bannerPair(color: AdColor, file: string, width: number, height: number) {
+  return {
+    animated: bannerSrc(color, "animated", file),
+    static: bannerSrc(color, "static", file),
+    width,
+    height,
+  };
 }
 
 function localLotteryBanner(slot: string, size: AdSize) {
@@ -42,23 +55,23 @@ function localLotteryBanner(slot: string, size: AdSize) {
     return {
       kind: "sidebar",
       color,
-      desktop: { src: bannerSrc(color, "sidebar-300x250.webp"), width: 300, height: 250 },
-      mobile: { src: bannerSrc(color, "mobile-640x200.webp"), width: 640, height: 200 },
+      desktop: bannerPair(color, "sidebar-300x250.webp", 300, 250),
+      mobile: bannerPair(color, "mobile-640x200.webp", 640, 200),
     };
   }
   if (ARTICLE_AD_SLOTS.has(slot)) {
     return {
       kind: "article",
       color,
-      desktop: { src: bannerSrc(color, "article-728x180.webp"), width: 728, height: 180 },
-      mobile: { src: bannerSrc(color, "mobile-640x200.webp"), width: 640, height: 200 },
+      desktop: bannerPair(color, "article-728x180.webp", 728, 180),
+      mobile: bannerPair(color, "mobile-640x200.webp", 640, 200),
     };
   }
   return {
     kind: "wide",
     color,
-    desktop: { src: bannerSrc(color, "wide-1200x300.webp"), width: 1200, height: 300 },
-    mobile: { src: bannerSrc(color, "mobile-640x200.webp"), width: 640, height: 200 },
+    desktop: bannerPair(color, "wide-1200x300.webp", 1200, 300),
+    mobile: bannerPair(color, "mobile-640x200.webp", 640, 200),
   };
 }
 
@@ -146,10 +159,17 @@ export async function AdSlot({
       <a href={AD_TARGET_URL} className="ad-preview-link" target="_blank" rel="noopener noreferrer">
         <span className="ad-preview-label">โฆษณา</span>
         <picture>
-          <source media="(max-width: 767px)" srcSet={local.mobile.src} width={local.mobile.width} height={local.mobile.height} />
+          <source
+            media="(prefers-reduced-motion: reduce) and (max-width: 767px)"
+            srcSet={local.mobile.static}
+            width={local.mobile.width}
+            height={local.mobile.height}
+          />
+          <source media="(prefers-reduced-motion: reduce)" srcSet={local.desktop.static} width={local.desktop.width} height={local.desktop.height} />
+          <source media="(max-width: 767px)" srcSet={local.mobile.animated} width={local.mobile.width} height={local.mobile.height} />
           <img
-            src={local.desktop.src}
-            alt={AD_ALT}
+            src={local.desktop.animated}
+            alt={AD_ALT[local.color]}
             width={local.desktop.width}
             height={local.desktop.height}
             loading="lazy"
