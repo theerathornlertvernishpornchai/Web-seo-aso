@@ -1,5 +1,6 @@
 import { articles, draws, faqs, guides, isPublishedGuide, news } from "./content";
 import { drawIdFromIsoDate } from "./draws";
+import { getArticleFeedStories } from "./feed";
 import { getSiteNewsStories } from "./lottery-news";
 import { getRecentDraws } from "./lottery";
 import { dreams } from "./dreams";
@@ -217,9 +218,15 @@ export async function searchContent(rawQuery: string) {
   if (query.length < 1) return [];
 
   const recent = await getRecentDraws(12);
-  const newsHits = getSiteNewsStories().map((item) => ({
+  const newsHits = (await getSiteNewsStories()).map((item) => ({
     href: `/news/${item.slug}`,
     kind: "ข่าวสาร",
+    title: item.title,
+    excerpt: `${item.kicker} ${item.summary}`,
+  }));
+  const articleHits = (await getArticleFeedStories()).map((item) => ({
+    href: `/articles/${item.slug}`,
+    kind: "บทความ",
     title: item.title,
     excerpt: `${item.kicker} ${item.summary}`,
   }));
@@ -236,7 +243,7 @@ export async function searchContent(rawQuery: string) {
     return true;
   });
 
-  return [...index, ...newsHits, ...liveDrawHits].filter((hit) => {
+  return [...index, ...newsHits, ...articleHits, ...liveDrawHits].filter((hit) => {
     const haystack = `${hit.title} ${hit.excerpt} ${hit.kind}`.toLowerCase();
     return haystack.includes(query);
   });

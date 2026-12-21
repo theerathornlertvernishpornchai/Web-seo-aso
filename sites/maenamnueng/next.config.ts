@@ -8,6 +8,13 @@ const nextConfig: NextConfig = {
     formats: ["image/avif", "image/webp"],
     deviceSizes: [480, 640, 750, 1080],
     imageSizes: [256, 384, 420],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "bluedragon-th.xyz",
+        pathname: "/storage/images/**",
+      },
+    ],
   },
   experimental: {
     inlineCss: true,

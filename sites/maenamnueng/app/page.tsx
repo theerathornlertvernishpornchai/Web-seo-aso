@@ -18,6 +18,7 @@ import { aiArt } from "@/lib/ai-art";
 import { dreams } from "@/lib/dreams";
 import { getSiteNewsStories } from "@/lib/lottery-news";
 import { DailySkeleton, NewsSkeleton } from "@/components/fetch-loading";
+import { getArticleFeedStories } from "@/lib/feed";
 import { mongkolArticles, mongkolTools, sacredPlaces } from "@/lib/mongkol";
 import { coverForPlace } from "@/lib/place-photos";
 import { pageMetadata } from "@/lib/seo";
@@ -138,7 +139,7 @@ function HomeNews() {
 }
 
 async function HomeNewsList() {
-  const stories = getSiteNewsStories();
+  const stories = await getSiteNewsStories();
 
   return (
     <>
@@ -313,7 +314,18 @@ function HomeDreams() {
   );
 }
 
-function HomeArticles() {
+async function HomeArticles() {
+  const feedArticles = await getArticleFeedStories();
+  const cards = [
+    ...feedArticles.map((item) => ({
+      slug: item.slug,
+      kicker: item.kicker,
+      title: item.title,
+      summary: item.summary,
+    })),
+    ...mongkolArticles,
+  ].slice(0, 3);
+
   return (
     <section className="home-later border-b border-gold/30 bg-ivory">
       <Container className="py-8">
@@ -324,7 +336,7 @@ function HomeArticles() {
           </Link>
         </div>
         <ul className="mt-5 grid gap-5 md:grid-cols-3">
-          {mongkolArticles.slice(0, 3).map((item) => (
+          {cards.map((item) => (
             <li key={item.slug} className="v3-card">
               <p className="text-xs font-semibold text-gold">{item.kicker}</p>
               <h3 className="mt-2 text-xl font-semibold text-burgundy">

@@ -52,7 +52,7 @@ async function NewsBody({ searchParams }: Props) {
   const query = await searchParams;
   const page = Math.max(1, Number(query.page) || 1);
   const pageSize = 10;
-  const all = getSiteNewsStories();
+  const all = await getSiteNewsStories();
   const categories = [...new Set(all.map((item) => visibleKicker(item.kicker) || "ข่าวสาร"))];
   const category = query.category ? decodeURIComponent(query.category) : "";
   const q = query.q?.trim() ?? "";

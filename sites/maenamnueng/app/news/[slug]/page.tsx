@@ -11,7 +11,7 @@ import { NewsDrawResult } from "@/components/news-draw-result";
 import { ShareBar } from "@/components/share-bar";
 import { TagList } from "@/components/tag-list";
 import { getDraw, getNewsItem, news } from "@/lib/content";
-import { getFeedStory } from "@/lib/feed";
+import { getFeedStory, isNewsFeedStory } from "@/lib/feed";
 import { formatThaiDate, visibleKicker } from "@/lib/format";
 import { getLotteryNewsItem, getLotteryNewsStories, getSiteNewsStories, lotteryNewsToStory } from "@/lib/lottery-news";
 import { SeoNewsArticleView } from "@/components/seo-news-article";
@@ -41,7 +41,12 @@ export async function generateMetadata({
     });
   }
   const lotteryItem = getLotteryNewsItem(slug);
-  const item = lotteryItem ? lotteryNewsToStory(lotteryItem) : ((await getFeedStory(slug)) ?? getNewsItem(slug));
+  const feedItem = lotteryItem ? null : await getFeedStory(slug);
+  const item = lotteryItem
+    ? lotteryNewsToStory(lotteryItem)
+    : feedItem && isNewsFeedStory(feedItem)
+      ? feedItem
+      : getNewsItem(slug);
   if (!item) return {};
   return pageMetadata({
     title: "seoTitle" in item && item.seoTitle ? item.seoTitle : item.title,
@@ -66,7 +71,12 @@ export default async function NewsDetailPage({
   const seoArticle = getSeoNewsArticle(slug);
   if (seoArticle) return <SeoNewsArticleView article={seoArticle} />;
   const lotteryItem = getLotteryNewsItem(slug);
-  const item = lotteryItem ? lotteryNewsToStory(lotteryItem) : ((await getFeedStory(slug)) ?? getNewsItem(slug));
+  const feedItem = lotteryItem ? null : await getFeedStory(slug);
+  const item = lotteryItem
+    ? lotteryNewsToStory(lotteryItem)
+    : feedItem && isNewsFeedStory(feedItem)
+      ? feedItem
+      : getNewsItem(slug);
   if (!item) notFound();
   const draw = lotteryItem
     ? { id: lotteryItem.drawId, label: lotteryItem.drawLabel }
@@ -84,7 +94,7 @@ export default async function NewsDetailPage({
       ? item.tags
       : tagsForLocalStory(item.slug, "news");
   const related = await getRelatedItems(`/news/${item.slug}`, item.kicker, tags, 4);
-  const catalog = getSiteNewsStories().sort((left, right) => right.publishedAt.localeCompare(left.publishedAt));
+  const catalog = (await getSiteNewsStories()).sort((left, right) => right.publishedAt.localeCompare(left.publishedAt));
   const index = catalog.findIndex((story) => story.slug === item.slug);
   const newer = index > 0 ? catalog[index - 1] : null;
   const older = index >= 0 && index < catalog.length - 1 ? catalog[index + 1] : null;
@@ -224,11 +234,15 @@ export default async function NewsDetailPage({
             ))}
           </div>
         ) : null}
-        <div className="mt-6 space-y-5 text-base leading-8">
-          {item.body.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-        </div>
+        {"bodyHtml" in item && item.bodyHtml ? (
+          <div className="mt-6 space-y-5 text-base leading-8" dangerouslySetInnerHTML={{ __html: item.bodyHtml }} />
+        ) : (
+          <div className="mt-6 space-y-5 text-base leading-8">
+            {item.body.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        )}
         {lotteryItem ? (
           <div className="mt-10">
             <Suspense fallback={<FetchStatus label="กำลังดึงผลสลากของงวดนี้จากสำนักงานสลากกินแบ่งรัฐบาล" />}>

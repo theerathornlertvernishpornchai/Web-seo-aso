@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { news } from "@/lib/content";
-import type { FeedStory } from "@/lib/feed";
+import { getFeedStories, type FeedStory } from "@/lib/feed";
 import { nextDrawNewsStory } from "@/lib/next-draw-news";
 import { getSeoNewsStories } from "@/lib/seo-news";
 
@@ -87,6 +87,7 @@ export function lotteryNewsToStory(item: LotteryNewsItem): FeedStory {
     seoTitle: item.seoTitle,
     metaDescription: item.metaDescription,
     status: item.status,
+    category: "",
   };
 }
 
@@ -94,12 +95,17 @@ export function getLotteryNewsStories() {
   return getLotteryNewsItems().map(lotteryNewsToStory);
 }
 
-export function getSiteNewsStories() {
+function titleKey(title: string) {
+  return title.replace(/\s+/g, "").toLowerCase();
+}
+
+export async function getSiteNewsStories() {
   const lottery = getLotteryNewsStories();
   const editorial = news.map((item) => ({
     slug: item.slug,
     publishedAt: item.publishedAt,
     updatedAt: item.updatedAt,
+    category: "",
     kicker: item.kicker,
     title: item.title,
     summary: item.summary,
@@ -112,5 +118,14 @@ export function getSiteNewsStories() {
     metaDescription: item.metaDescription ?? item.summary,
     status: item.status ?? "published",
   })) satisfies FeedStory[];
-  return [...getSeoNewsStories(), nextDrawNewsStory(), ...lottery, ...editorial];
+  const local = [...getSeoNewsStories(), nextDrawNewsStory(), ...lottery, ...editorial];
+  const feed = await getFeedStories();
+  const seen = new Set(local.map((item) => titleKey(item.title)));
+  const incoming = feed.filter((item) => {
+    const key = titleKey(item.title);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  return [...incoming, ...local].sort((left, right) => right.publishedAt.localeCompare(left.publishedAt));
 }

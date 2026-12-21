@@ -13,7 +13,17 @@ import {
   gloGuideTitle,
 } from "@/lib/government-lottery-guide";
 
-const catalog = [
+type ArticleCard = {
+  slug: string;
+  publishedAt: string;
+  kicker: string;
+  title: string;
+  summary: string;
+  body: string[];
+  figures?: { src: string; alt: string; width: number; height: number }[];
+};
+
+const localCatalog: ArticleCard[] = [
   {
     slug: "government-lottery-guide",
     publishedAt: gloGuidePublishedAt,
@@ -26,10 +36,11 @@ const catalog = [
   ...articles,
 ];
 
-export function ArticlesBoard() {
+export function ArticlesBoard({ extra = [] }: { extra?: ArticleCard[] }) {
+  const catalog = useMemo(() => [...extra, ...localCatalog], [extra]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("ทั้งหมด");
-  const categories = useMemo(() => ["ทั้งหมด", ...new Set(catalog.map((item) => item.kicker))], []);
+  const categories = useMemo(() => ["ทั้งหมด", ...new Set(catalog.map((item) => item.kicker))], [catalog]);
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return catalog.filter((item) => {
@@ -37,7 +48,7 @@ export function ArticlesBoard() {
       const haystack = `${item.title} ${item.kicker} ${item.summary} ${item.body.join(" ")}`.toLowerCase();
       return matchCategory && (!needle || haystack.includes(needle));
     });
-  }, [category, query]);
+  }, [catalog, category, query]);
 
   return (
     <div>

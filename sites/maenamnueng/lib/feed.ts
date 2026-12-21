@@ -3,9 +3,13 @@ import path from "node:path";
 import { cacheLife } from "next/cache";
 
 const FEED_BASE = (process.env.NEWS_FEED_BASE_URL || "https://bluedragon-th.xyz").replace(/\/$/, "");
-const FEED_CATEGORY = process.env.NEWS_FEED_CATEGORY?.trim() || "hauy-001";
+export const NEWS_FEED_CATEGORY = process.env.NEWS_FEED_CATEGORY?.trim() || "hauy-001";
+export const ARTICLE_FEED_CATEGORY = process.env.NEWS_ARTICLE_CATEGORY?.trim() || "";
 const PAGE_LIMIT = 20;
 const MAX_PAGES = 50;
+const FEED_TIMEOUT_MS = 8_000;
+const NEWS_CATEGORY_CODE = /^hauy-\d+$/i;
+const HTML_BODY = /<[a-z][\s\S]*>/i;
 
 type RawImage = { url?: string; width?: number; height?: number; alt?: string | null };
 type RawSource = { source_name?: string; source_url?: string };
@@ -34,10 +38,12 @@ export type FeedStory = {
   slug: string;
   publishedAt: string;
   updatedAt: string;
+  category?: string;
   kicker: string;
   title: string;
   summary: string;
   body: string[];
+  bodyHtml?: string | null;
   images: FeedImage[];
   sources: FeedSource[];
   tags: string[];
@@ -92,8 +98,39 @@ function cleanCopy(value: string) {
     .trim();
 }
 
+function sanitizeStoryHtml(raw: string): string {
+  return raw
+    .replace(/<(script|style|iframe|object|embed)[\s\S]*?>[\s\S]*?<\/\1>/gi, "")
+    .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/javascript:/gi, "")
+    .replace(/<\/?(?!\/?(?:p|br|strong|b|em|i|u|h2|h3|ul|ol|li|a|blockquote)\b)[^>]*>/gi, "");
+}
+
+function displayKicker(category: string, tags: string[], fallback: string) {
+  if (category && !NEWS_CATEGORY_CODE.test(category) && category !== ARTICLE_FEED_CATEGORY) {
+    return category;
+  }
+  const tag = tags.find((item) => item && !NEWS_CATEGORY_CODE.test(item));
+  return tag || fallback;
+}
+
+export function isNewsFeedStory(story: Pick<FeedStory, "category">) {
+  const category = story.category || "";
+  return !category || category === NEWS_FEED_CATEGORY || NEWS_CATEGORY_CODE.test(category);
+}
+
+export function isArticleFeedStory(story: Pick<FeedStory, "category">) {
+  const category = story.category || "";
+  if (!category) return false;
+  if (ARTICLE_FEED_CATEGORY) return category === ARTICLE_FEED_CATEGORY;
+  return !isNewsFeedStory(story);
+}
+
 function toStory(item: RawItem): FeedStory {
-  const paragraphs = (item.body || "")
+  const rawBody = item.body || "";
+  const bodyHtml = HTML_BODY.test(rawBody) ? sanitizeStoryHtml(rawBody) : null;
+  const plain = bodyHtml ? bodyHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : rawBody;
+  const paragraphs = plain
     .replace(/\r/g, "")
     .split(/\n+/)
     .map((line) => cleanCopy(line))
@@ -104,14 +141,21 @@ function toStory(item: RawItem): FeedStory {
   }
   const summary = cleanCopy(item.summary || unique[0] || item.title);
   const status = item.status?.toLowerCase() === "draft" ? "draft" : "published";
+  const category = item.category?.trim() || "";
+  const tags = [...new Set((item.tags || []).map((tag) => tag.trim()).filter(Boolean))];
+  const articleLike = ARTICLE_FEED_CATEGORY
+    ? category === ARTICLE_FEED_CATEGORY
+    : Boolean(category) && category !== NEWS_FEED_CATEGORY && !NEWS_CATEGORY_CODE.test(category);
   return {
     slug: String(item.id),
     publishedAt: item.published_at,
     updatedAt: item.updated_at || item.published_at,
-    kicker: item.category || "ข่าวสาร",
+    category,
+    kicker: displayKicker(category, tags, articleLike ? "บทความ" : "ข่าวสาร"),
     title: item.title,
     summary,
     body: unique.length > 0 ? unique : [summary],
+    bodyHtml,
     images: (item.images || [])
       .filter((image): image is RawImage & { url: string } => Boolean(image.url))
       .map((image) => ({
@@ -124,7 +168,7 @@ function toStory(item: RawItem): FeedStory {
       name: source.source_name || "แหล่งข่าว",
       url: source.source_url,
     })),
-    tags: [...new Set((item.tags || []).map((tag) => tag.trim()).filter(Boolean))],
+    tags,
     author: item.author?.trim() || "กองบรรณาธิการ",
     seoTitle: item.seo_title?.trim() || item.title,
     metaDescription: item.meta_description?.trim() || summary,
@@ -132,12 +176,12 @@ function toStory(item: RawItem): FeedStory {
   };
 }
 
-async function fetchPage(cursor: string | null, apiKey: string): Promise<PageEntry> {
-  const cacheKey = `${FEED_CATEGORY}|${cursor ?? ""}`;
+async function fetchPage(cursor: string | null, apiKey: string, category: string): Promise<PageEntry> {
+  const cacheKey = `${category}|${cursor ?? ""}`;
   const cached = pages.get(cacheKey);
   const url = new URL("/v1/feed", FEED_BASE);
   url.searchParams.set("limit", String(PAGE_LIMIT));
-  if (FEED_CATEGORY) url.searchParams.set("category", FEED_CATEGORY);
+  if (category) url.searchParams.set("category", category);
   if (cursor) url.searchParams.set("cursor", cursor);
 
   const headers: Record<string, string> = {
@@ -146,7 +190,11 @@ async function fetchPage(cursor: string | null, apiKey: string): Promise<PageEnt
   };
   if (cached?.etag) headers["If-None-Match"] = cached.etag;
 
-  const response = await fetch(url, { headers, cache: "no-store" });
+  const response = await fetch(url, {
+    headers,
+    cache: "no-store",
+    signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
+  });
   if (response.status === 304 && cached) {
     return cached;
   }
@@ -165,47 +213,77 @@ async function fetchPage(cursor: string | null, apiKey: string): Promise<PageEnt
   return entry;
 }
 
-export async function getFeedStories(): Promise<FeedStory[]> {
+async function collectStories(category: string): Promise<FeedStory[]> {
+  const apiKey = readKey();
+  if (!apiKey) {
+    console.error("[feed] missing NEWS_FEED_API_KEY / news-feed.key");
+    return [];
+  }
+
+  const collected: FeedStory[] = [];
+  let cursor: string | null = null;
+  const seen = new Set<string>();
+
+  for (let page = 0; page < MAX_PAGES; page += 1) {
+    const entry = await fetchPage(cursor, apiKey, category);
+    collected.push(...entry.items.map(toStory).filter((story) => story.status === "published"));
+    if (!entry.nextCursor || seen.has(entry.nextCursor)) break;
+    seen.add(entry.nextCursor);
+    cursor = entry.nextCursor;
+  }
+
+  const uniqueStories: FeedStory[] = [];
+  const titles = new Set<string>();
+  for (const story of collected) {
+    const key = story.title.replace(/\s+/g, "").toLowerCase();
+    if (titles.has(key)) continue;
+    titles.add(key);
+    uniqueStories.push(story);
+  }
+  return uniqueStories;
+}
+
+async function loadNewsFeedStories(): Promise<FeedStory[]> {
   "use cache";
   cacheLife("minutes");
+  const stories = await collectStories(NEWS_FEED_CATEGORY);
+  return stories.filter(isNewsFeedStory);
+}
 
-  const apiKey = readKey();
-  if (!apiKey) return [];
+async function loadArticleFeedStories(): Promise<FeedStory[]> {
+  "use cache";
+  cacheLife("minutes");
+  if (ARTICLE_FEED_CATEGORY) {
+    const stories = await collectStories(ARTICLE_FEED_CATEGORY);
+    return stories.filter(isArticleFeedStory);
+  }
+  const stories = await collectStories("");
+  return stories.filter(isArticleFeedStory);
+}
 
+export async function getFeedStories(): Promise<FeedStory[]> {
   try {
-    const collected: FeedStory[] = [];
-    let cursor: string | null = null;
-    const seen = new Set<string>();
-
-    for (let page = 0; page < MAX_PAGES; page += 1) {
-      const entry = await fetchPage(cursor, apiKey);
-      collected.push(...entry.items.map(toStory).filter((story) => story.status === "published"));
-      if (!entry.nextCursor || seen.has(entry.nextCursor)) break;
-      seen.add(entry.nextCursor);
-      cursor = entry.nextCursor;
-    }
-
-    const uniqueStories: FeedStory[] = [];
-    const titles = new Set<string>();
-    for (const story of collected) {
-      const key = story.title.replace(/\s+/g, "").toLowerCase();
-      if (titles.has(key)) continue;
-      titles.add(key);
-      uniqueStories.push(story);
-    }
-    return uniqueStories;
-  } catch {
+    return await loadNewsFeedStories();
+  } catch (error) {
+    console.error("[feed] news failed", error instanceof Error ? error.message : error);
     return [];
   }
 }
 
-export async function getFeedStory(id: string): Promise<FeedStory | null> {
+export async function getArticleFeedStories(): Promise<FeedStory[]> {
+  try {
+    return await loadArticleFeedStories();
+  } catch (error) {
+    console.error("[feed] articles failed", error instanceof Error ? error.message : error);
+    return [];
+  }
+}
+
+async function loadFeedStory(id: string): Promise<FeedStory | null> {
   "use cache";
   cacheLife("minutes");
-  if (!/^\d+$/.test(id)) return null;
 
   const cached = stories.get(id);
-
   const apiKey = readKey();
   if (!apiKey) return cached?.story ?? null;
 
@@ -215,19 +293,30 @@ export async function getFeedStory(id: string): Promise<FeedStory | null> {
   };
   if (cached?.etag) headers["If-None-Match"] = cached.etag;
 
-  try {
-    const response = await fetch(`${FEED_BASE}/v1/stories/${id}`, { headers, cache: "no-store" });
-    if (response.status === 304 && cached) {
-      return cached.story;
-    }
-    if (response.status === 404) return null;
-    if (!response.ok) return cached?.story ?? null;
+  const response = await fetch(`${FEED_BASE}/v1/stories/${id}`, {
+    headers,
+    cache: "no-store",
+    signal: AbortSignal.timeout(FEED_TIMEOUT_MS),
+  });
+  if (response.status === 304 && cached) {
+    return cached.story;
+  }
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error(`story ${response.status}`);
+  }
 
-    const story = toStory((await response.json()) as RawItem);
-    if (story.status !== "published") return null;
-    stories.set(id, { etag: response.headers.get("etag") || "", story, checkedAt: 0 });
-    return story;
+  const story = toStory((await response.json()) as RawItem);
+  if (story.status !== "published") return null;
+  stories.set(id, { etag: response.headers.get("etag") || "", story, checkedAt: 0 });
+  return story;
+}
+
+export async function getFeedStory(id: string): Promise<FeedStory | null> {
+  if (!/^\d+$/.test(id)) return null;
+  try {
+    return await loadFeedStory(id);
   } catch {
-    return cached?.story ?? null;
+    return stories.get(id)?.story ?? null;
   }
 }

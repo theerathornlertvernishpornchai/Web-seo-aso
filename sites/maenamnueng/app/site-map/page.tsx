@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Container } from "@/components/ui";
 import { Breadcrumbs, PageIntro } from "@/components/editorial";
 import { articles, publishedGuides } from "@/lib/content";
+import { getArticleFeedStories } from "@/lib/feed";
 import { gloGuidePath, gloGuideTitle } from "@/lib/government-lottery-guide";
 import { dreams } from "@/lib/dreams";
 import { getSiteNewsStories } from "@/lib/lottery-news";
@@ -17,7 +18,8 @@ export const metadata = pageMetadata({
 });
 
 export default async function SiteMapPage() {
-  const stories = getSiteNewsStories();
+  const stories = await getSiteNewsStories();
+  const feedArticles = await getArticleFeedStories();
   const draws = await getRecentDraws(12);
   const guides = publishedGuides();
 
@@ -152,6 +154,13 @@ export default async function SiteMapPage() {
               {gloGuideTitle}
             </Link>
           </li>
+          {feedArticles.map((item) => (
+            <li key={`feed-${item.slug}`}>
+              <Link href={`/articles/${item.slug}`} className="hover:text-ruby">
+                {item.title}
+              </Link>
+            </li>
+          ))}
           {articles.map((item) => (
             <li key={item.slug}>
               <Link href={`/articles/${item.slug}`} className="hover:text-ruby">

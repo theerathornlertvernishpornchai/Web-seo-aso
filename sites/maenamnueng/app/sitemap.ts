@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { articles, draws, guides, isPublishedGuide } from "@/lib/content";
 import { drawIdFromIsoDate } from "@/lib/draws";
+import { getArticleFeedStories } from "@/lib/feed";
 import { getSiteNewsStories } from "@/lib/lottery-news";
 import { getDrawPeriods, getLatestLottery } from "@/lib/lottery";
 import { absoluteUrl } from "@/lib/site";
@@ -39,7 +40,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/credits",
   ];
 
-  const newsItems = getSiteNewsStories();
+  const newsItems = await getSiteNewsStories();
+  const feedArticles = await getArticleFeedStories();
   const tags = (await getTagRecords()).filter((tag) => tag.indexable);
   const latest = await getLatestLottery();
   const year = latest?.date.slice(0, 4) ?? "2026";
@@ -66,6 +68,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: absoluteUrl(`/articles/${item.slug}`),
       lastModified: item.updatedAt,
       changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+    ...feedArticles.map((item) => ({
+      url: absoluteUrl(`/articles/${item.slug}`),
+      lastModified: item.updatedAt,
+      changeFrequency: "weekly" as const,
       priority: 0.6,
     })),
     ...dreams.map((item) => ({

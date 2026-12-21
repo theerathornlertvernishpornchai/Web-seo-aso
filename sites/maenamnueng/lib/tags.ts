@@ -8,7 +8,7 @@ import {
 } from "@/lib/government-lottery-guide";
 import { dreams } from "@/lib/dreams";
 import { getSiteNewsStories } from "@/lib/lottery-news";
-import type { FeedStory } from "@/lib/feed";
+import { getArticleFeedStories, type FeedStory } from "@/lib/feed";
 
 export type TaggedItem = {
   href: string;
@@ -144,7 +144,7 @@ function storyItem(item: Story, href: string, kind: string, fallbackTags: string
 }
 
 export async function getTaggedItems(): Promise<TaggedItem[]> {
-  const newsItems = getSiteNewsStories().map((item) => {
+  const newsItems = (await getSiteNewsStories()).map((item) => {
     if ("images" in item) {
       const story = item as FeedStory;
       return {
@@ -194,6 +194,23 @@ export async function getTaggedItems(): Promise<TaggedItem[]> {
             alt: item.figures[0].alt,
             width: item.figures[0].width,
             height: item.figures[0].height,
+          }
+        : undefined,
+    })),
+    ...(await getArticleFeedStories()).map((item) => ({
+      href: `/articles/${item.slug}`,
+      title: item.title,
+      summary: item.summary,
+      kind: "บทความ",
+      category: item.kicker,
+      tags: uniqueTags([...item.tags, item.kicker]),
+      publishedAt: item.publishedAt,
+      image: item.images[0]
+        ? {
+            src: item.images[0].url,
+            alt: item.images[0].alt || item.title,
+            width: item.images[0].width,
+            height: item.images[0].height,
           }
         : undefined,
     })),

@@ -1,4 +1,5 @@
 import { articles } from "@/lib/content";
+import { getArticleFeedStories } from "@/lib/feed";
 import { getSiteNewsStories } from "@/lib/lottery-news";
 import { absoluteUrl, site } from "@/lib/site";
 
@@ -12,11 +13,18 @@ function escapeXml(value: string) {
 }
 
 export async function GET() {
-  const stories = getSiteNewsStories().slice(0, 30);
+  const stories = (await getSiteNewsStories()).slice(0, 30);
+  const feedArticles = await getArticleFeedStories();
   const items = [
     ...stories.map((item) => ({
       title: item.title,
       href: `/news/${item.slug}`,
+      date: item.publishedAt,
+      summary: item.summary,
+    })),
+    ...feedArticles.map((item) => ({
+      title: item.title,
+      href: `/articles/${item.slug}`,
       date: item.publishedAt,
       summary: item.summary,
     })),
