@@ -112,5 +112,5 @@ export function getSiteNewsStories() {
     metaDescription: item.metaDescription ?? item.summary,
     status: item.status ?? "published",
   })) satisfies FeedStory[];
-  return [nextDrawNewsStory(), ...getSeoNewsStories(), ...lottery, ...editorial];
+  return [...getSeoNewsStories(), nextDrawNewsStory(), ...lottery, ...editorial];
 }

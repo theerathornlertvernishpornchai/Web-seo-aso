@@ -4,6 +4,7 @@ import { AdSlot, Container } from "@/components/ui";
 import { Breadcrumbs, JsonLd } from "@/components/editorial";
 import { ShareBar } from "@/components/share-bar";
 import { TagList } from "@/components/tag-list";
+import { formatThaiDate } from "@/lib/format";
 import type { SeoNewsArticle } from "@/lib/seo-news";
 import { absoluteUrl, site } from "@/lib/site";
 import styles from "./seo-news-article.module.css";
@@ -30,6 +31,14 @@ export function SeoNewsArticleView({ article }: { article: SeoNewsArticle }) {
               mainEntityOfPage: pageUrl,
               articleSection: article.kicker,
               keywords: article.tags.join(", "),
+            },
+            {
+              "@type": "BreadcrumbList",
+              itemListElement: [
+                { "@type": "ListItem", position: 1, name: "หน้าแรก", item: absoluteUrl("/") },
+                { "@type": "ListItem", position: 2, name: "ข่าวสาร", item: absoluteUrl("/news") },
+                { "@type": "ListItem", position: 3, name: article.title, item: pageUrl },
+              ],
             },
             {
               "@type": "FAQPage",
@@ -72,8 +81,8 @@ export function SeoNewsArticleView({ article }: { article: SeoNewsArticle }) {
 
         <p className={styles.meta}>
           <span>โดย กองบรรณาธิการ</span>
-          <time dateTime={article.publishedAt}>เผยแพร่ 20 ธันวาคม 2569</time>
-          <time dateTime={article.updatedAt}>อัปเดต 20 ธันวาคม 2569</time>
+          <time dateTime={article.publishedAt}>เผยแพร่ {formatThaiDate(article.publishedAt)}</time>
+          <time dateTime={article.updatedAt}>อัปเดต {formatThaiDate(article.updatedAt)}</time>
         </p>
 
         <div className={styles.answer}>
