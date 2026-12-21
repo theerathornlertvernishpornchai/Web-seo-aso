@@ -41,7 +41,16 @@ jobs:
         run: npm ci
 
       - name: Build standalone
-        run: npm run build
+        env:
+          NEWS_FEED_API_KEY: ${{ secrets.NEWS_FEED_API_KEY }}
+          NEWS_INTAKE_API_KEY: ${{ secrets.NEWS_INTAKE_API_KEY }}
+        run: |
+          set -euo pipefail
+          FEED_KEY="${NEWS_FEED_API_KEY:-${NEWS_INTAKE_API_KEY:-}}"
+          if [ -n "$FEED_KEY" ]; then
+            export NEWS_FEED_API_KEY="$FEED_KEY"
+          fi
+          npm run build
 
       - name: Pack zip (server.js at root)
         env:
