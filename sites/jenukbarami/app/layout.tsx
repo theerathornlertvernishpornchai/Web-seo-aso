@@ -11,12 +11,14 @@ const plex = IBM_Plex_Sans_Thai({
   subsets: ["thai", "latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  preload: false,
 });
 
 const prompt = Prompt({
   subsets: ["thai", "latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  preload: false,
   variable: "--font-display",
 });
 

@@ -131,8 +131,13 @@ async function postLottery(url: string, body?: unknown): Promise<LotteryDraw | n
   }
 }
 
-export function getLatestLottery() {
-  return postLottery(LATEST_URL);
+let latestCache: { at: number; draw: LotteryDraw } | null = null;
+
+export async function getLatestLottery() {
+  if (latestCache && Date.now() - latestCache.at < 60_000) return latestCache.draw;
+  const draw = await postLottery(LATEST_URL);
+  if (draw) latestCache = { at: Date.now(), draw };
+  return draw;
 }
 
 export function civilYear(year: string) {
