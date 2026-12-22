@@ -33,13 +33,15 @@ export default async function HomePage() {
 
   return (
     <main className="news-desk">
+      <link rel="preload" href="/portrait-a.webp" as="image" fetchPriority="high" />
       <section className="night-stage" aria-labelledby="brand-title">
-        <img src="/portrait-a.webp" alt={site.portraitAlt} width={768} height={1024} fetchPriority="high" />
+        <img src="/portrait-a.webp" alt={site.portraitAlt} width={768} height={1024} fetchPriority="high" decoding="async" />
         <div className="night-stage-shade" aria-hidden="true" />
         <div className="night-stage-bar">
           <div>
             <p className="desk-kicker">ข่าวหวยเจ๊ฟองเบียร์ 888</p>
-            <h1 id="brand-title">รางวัลที่ 1 งวดล่าสุด</h1>
+            <h1 id="brand-title">เจ๊ฟองเบียร์ 888</h1>
+            <p className="night-prize-label">รางวัลที่ 1 งวดล่าสุด</p>
             <p className="night-prize">{official ? official.prizes.first : "------"}</p>
             <p>
               {official
@@ -100,7 +102,7 @@ export default async function HomePage() {
             <div className="dream-list">
               {stories.map((story, index) => (
                 <Link className="news-row" href={`/news/${story.slug}`} key={story.slug}>
-                  <img src={storyImage(story.images, index)} alt="" width={296} height={192} />
+                  <img src={storyImage(story.images, index)} alt="" width={296} height={192} loading="lazy" decoding="async" />
                   <span>
                     <small>{formatThaiDate(story.publishedAt)}</small>
                     <h3>{story.title}</h3>
@@ -163,7 +165,7 @@ export default async function HomePage() {
             const art = muArt[tool.href as keyof typeof muArt];
             return (
               <Link href={tool.href} key={tool.href}>
-                {art ? <img src={art.src} alt={art.alt} width={1400} height={900} /> : null}
+                {art ? <img src={art.src} alt={art.alt} width={1400} height={900} loading="lazy" decoding="async" /> : null}
                 <strong>{tool.title}</strong>
                 <p>{tool.text}</p>
               </Link>
@@ -180,7 +182,7 @@ export default async function HomePage() {
             const photo = placePhoto(item.slug);
             return (
               <Link href={`/sacred-places#${item.slug}`} key={item.slug}>
-                {photo ? <img src={photo.src} alt={photo.alt} width={1400} height={900} /> : null}
+                {photo ? <img src={photo.src} alt={photo.alt} width={1400} height={900} loading="lazy" decoding="async" /> : null}
                 <small>{item.province}</small>
                 <strong>{item.name}</strong>
                 <p>{item.summary}</p>
@@ -199,7 +201,7 @@ export default async function HomePage() {
         <div className="story-grid">
           {siteArticles.slice(0, 3).map((item) => (
               <Link className="story-card" href={`/articles/${item.slug}`} key={item.slug}>
-                {item.image ? <img src={item.image.src} alt={item.image.alt} width={1400} height={900} /> : null}
+                {item.image ? <img src={item.image.src} alt={item.image.alt} width={1400} height={900} loading="lazy" decoding="async" /> : null}
                 <span>
                   <small>{item.kicker}</small>
                   <strong>{item.title}</strong>
@@ -214,7 +216,7 @@ export default async function HomePage() {
       </section>
 
       <section className="desk-wrap about-teaser">
-        <img src="/portrait-a.webp" alt={site.portraitAlt} width={768} height={1024} />
+        <img src="/portrait-a.webp" alt={site.portraitAlt} width={768} height={1024} loading="lazy" decoding="async" />
         <div>
           <p className="desk-kicker">ประวัติ</p>
           <h2>เรื่องที่สื่อบันทึกเกี่ยวกับเจ๊ฟองเบียร์</h2>

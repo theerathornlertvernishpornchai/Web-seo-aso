@@ -6,13 +6,21 @@ import { formatThaiDate } from "@/lib/format";
 import { site } from "@/lib/site";
 import { storyImage } from "@/lib/story-image";
 
-export const metadata: Metadata = {
-  title: "ข่าวสาร",
-  description: `ข่าวสารล่าสุดของ${site.name}`,
-  alternates: { canonical: "/news" },
-};
-
 type Props = { searchParams: Promise<{ page?: string }> };
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const page = Math.max(1, Number((await searchParams).page) || 1);
+  const title = page > 1 ? `ข่าวสาร หน้า ${page}` : "ข่าวสาร";
+  const description =
+    page > 1 ? `ข่าวสารล่าสุดของ${site.name} หน้า ${page}` : `ข่าวสารล่าสุดของ${site.name}`;
+  const canonical = page > 1 ? `/news?page=${page}` : "/news";
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: { title, description, url: canonical },
+  };
+}
 
 export default async function NewsPage({ searchParams }: Props) {
   const page = Math.max(1, Number((await searchParams).page) || 1);

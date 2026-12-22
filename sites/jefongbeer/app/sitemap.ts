@@ -1,8 +1,13 @@
 import type { MetadataRoute } from "next";
+import { dreams } from "@/lib/dreams";
+import { getFeedStories } from "@/lib/feed";
 import { site } from "@/lib/site";
 import { siteArticles } from "@/lib/stories";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const stories = await getFeedStories();
   const paths = [
     "/",
     "/guides",
@@ -23,10 +28,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about",
     "/policy",
     ...siteArticles.map((item) => `/articles/${item.slug}`),
+    ...dreams.map((item) => `/dreams/${item.slug}`),
   ];
-  return paths.map((path) => ({
-    url: new URL(path, site.url).toString(),
-    changeFrequency: path === "/news" ? "daily" : "weekly",
-    priority: path === "/" ? 1 : 0.7,
-  }));
+
+  return [
+    ...paths.map((path) => ({
+      url: new URL(path, site.url).toString(),
+      changeFrequency: path === "/news" ? ("daily" as const) : ("weekly" as const),
+      priority: path === "/" ? 1 : 0.7,
+    })),
+    ...stories.map((item) => ({
+      url: new URL(`/news/${item.slug}`, site.url).toString(),
+      lastModified: item.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+  ];
 }

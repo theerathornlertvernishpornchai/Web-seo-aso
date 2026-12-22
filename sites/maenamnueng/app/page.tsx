@@ -51,13 +51,16 @@ function HomeHero() {
       <Container className="hero-copy relative z-10 grid items-start gap-8 pb-10 lg:grid-cols-12 lg:items-center lg:pt-10 lg:pb-16">
         <div className="lg:col-span-7">
           <p className="hero-kicker">มงคลทุกวัน</p>
-          <h1 className="hero-title">
+          <h1 className="mt-2 max-w-xl text-[1.55rem] font-semibold leading-snug text-ivory sm:text-[1.85rem]">
+            แม่น้ำหนึ่ง มงคลทุกวัน
+          </h1>
+          <p className="hero-title">
             <span>
               เริ่มต้นวันใหม่
               <br />
               ด้วยพลังใจที่ดี
             </span>
-          </h1>
+          </p>
           <p className="hero-line mt-6 text-lg leading-8 text-ivory/90 sm:text-xl lg:max-w-xl">
             สีมงคล วันพระ แนวทางหวย และผลสลากจากประกาศทางการ รวมเรื่องที่คนนิยมดูไว้ในที่เดียว
           </p>
@@ -191,6 +194,7 @@ function HomeTools() {
                     fill
                     sizes="(min-width: 1024px) 260px, (min-width: 640px) 45vw, 46vw"
                     className="v3-tool-img"
+                    loading="lazy"
                     style={"imagePosition" in item ? { objectPosition: item.imagePosition } : undefined}
                   />
                 </span>

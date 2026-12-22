@@ -108,6 +108,8 @@ export async function AdSlot({ slot, size = "inline" }: { slot: string; size?: A
             alt={banner.alt || banner.title}
             width={banner.width || 728}
             height={banner.height || 90}
+            loading="lazy"
+            decoding="async"
           />
         </a>
       </aside>

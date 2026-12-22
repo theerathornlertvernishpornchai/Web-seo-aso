@@ -34,10 +34,12 @@ export default async function HomePage() {
 
   return (
     <main className="news-desk">
+      <link rel="preload" href="/portrait.webp" as="image" fetchPriority="high" />
       <section className="jade-hero" aria-labelledby="brand-title">
         <div className="jade-hero-copy">
           <p className="jade-hero-draw">{guide.draw}</p>
-          <h1 id="brand-title">รางวัลที่ 1 งวดล่าสุด</h1>
+          <h1 id="brand-title">เจ๊นุ๊ก บารมีมหาเฮง</h1>
+          <p className="jade-prize-label">รางวัลที่ 1 งวดล่าสุด</p>
           <p className="jade-prize">{official ? official.prizes.first : "รอผลประกาศ"}</p>
           <p className="jade-hero-source">
             {official
@@ -75,7 +77,7 @@ export default async function HomePage() {
           </div>
         </div>
         <figure className="jade-hero-photo">
-          <img src={site.portrait} alt={site.portraitAlt} width={768} height={768} fetchPriority="high" />
+          <img src={site.portrait} alt={site.portraitAlt} width={768} height={768} fetchPriority="high" decoding="async" />
         </figure>
       </section>
 
@@ -111,7 +113,7 @@ export default async function HomePage() {
         {lead ? (
           <div className="news-front">
             <Link className="news-lead" href={`/news/${lead.slug}`}>
-              <img src={storyImage(lead.images, 0)} alt="" width={960} height={640} />
+              <img src={storyImage(lead.images, 0)} alt="" width={960} height={640} loading="lazy" decoding="async" />
               <span>
                 <small>{formatThaiDate(lead.publishedAt)}</small>
                 <h3>{lead.title}</h3>
@@ -122,7 +124,7 @@ export default async function HomePage() {
               <div className="news-rest">
                 {rest.map((story, index) => (
                   <Link href={`/news/${story.slug}`} key={story.slug}>
-                    <img src={storyImage(story.images, index + 1)} alt="" width={240} height={168} />
+                    <img src={storyImage(story.images, index + 1)} alt="" width={240} height={168} loading="lazy" decoding="async" />
                     <span>
                       <small>{formatThaiDate(story.publishedAt)}</small>
                       <strong>{story.title}</strong>
@@ -162,7 +164,7 @@ export default async function HomePage() {
             const art = muArt[tool.href as keyof typeof muArt];
             return (
               <Link href={tool.href} key={tool.href}>
-                {art ? <img src={art.src} alt={art.alt} width={1400} height={900} /> : null}
+                {art ? <img src={art.src} alt={art.alt} width={1400} height={900} loading="lazy" decoding="async" /> : null}
                 <strong>{tool.title}</strong>
                 <p>{tool.text}</p>
               </Link>
@@ -181,7 +183,7 @@ export default async function HomePage() {
             const photo = placePhoto(item.slug);
             return (
               <Link href={`/sacred-places#${item.slug}`} key={item.slug}>
-                {photo ? <img src={photo.src} alt={photo.alt} width={1400} height={900} /> : null}
+                {photo ? <img src={photo.src} alt={photo.alt} width={1400} height={900} loading="lazy" decoding="async" /> : null}
                 <small>{item.province}</small>
                 <strong>{item.name}</strong>
                 <p>{item.summary}</p>
@@ -199,7 +201,7 @@ export default async function HomePage() {
         <div className="story-gallery">
           {siteArticles.slice(0, 3).map((item) => (
             <Link href={`/articles/${item.slug}`} key={item.slug}>
-              {item.image ? <img src={item.image.src} alt={item.image.alt} width={1400} height={900} /> : null}
+              {item.image ? <img src={item.image.src} alt={item.image.alt} width={1400} height={900} loading="lazy" decoding="async" /> : null}
               <small>{item.kicker}</small>
               <strong>{item.title}</strong>
               <em>{item.summary}</em>
@@ -209,7 +211,7 @@ export default async function HomePage() {
       </section>
 
       <section className="desk-wrap about-teaser">
-        <img src={site.portrait} alt={site.portraitAlt} width={640} height={800} />
+        <img src={site.portrait} alt={site.portraitAlt} width={640} height={800} loading="lazy" decoding="async" />
         <div>
           <h2>เรื่องที่สื่อบันทึกเกี่ยวกับเจ๊นุ๊ก</h2>
           <p>
