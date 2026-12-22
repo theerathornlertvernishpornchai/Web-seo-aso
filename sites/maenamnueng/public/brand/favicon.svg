@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" role="img" aria-labelledby="title">
+  <title id="title">แม่น้ำหนึ่ง</title>
+  <circle cx="80" cy="80" r="74" fill="#123C31" stroke="#C49A54" stroke-width="6"/>
+  <path d="M80 34 118 80 80 126 42 80Z" fill="#C49A54"/>
+  <path d="M80 50 104 80 80 110 56 80Z" fill="#F9F5EC"/>
+  <path d="M80 62 94 80 80 98 66 80Z" fill="#24634E"/>
+</svg>

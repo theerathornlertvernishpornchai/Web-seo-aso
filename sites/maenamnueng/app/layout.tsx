@@ -53,6 +53,13 @@ export const metadata: Metadata = {
       "application/rss+xml": "/feed.xml",
     },
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/brand/favicon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/brand/favicon.webp", sizes: "512x512", type: "image/webp" }],
+  },
 };
 
 export const viewport: Viewport = {
