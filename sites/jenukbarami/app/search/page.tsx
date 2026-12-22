@@ -38,10 +38,10 @@ export default async function SearchPage({ searchParams }: Props) {
           <ul className="story-stack">
             {newsHits.map((item) => (
               <li key={item.slug}>
-                <h2>
-                  <Link href={`/news/${item.slug}`}>{item.title}</Link>
-                </h2>
-                <p>{item.summary}</p>
+                <Link className="story-card-link" href={`/news/${item.slug}`}>
+                  <h2>{item.title}</h2>
+                  <p>{item.summary}</p>
+                </Link>
               </li>
             ))}
           </ul>

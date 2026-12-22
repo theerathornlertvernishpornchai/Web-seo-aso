@@ -166,13 +166,18 @@ a { color: inherit; }
 
 .ad-live {
   display: flex;
-  justify-content: center;
+  justify-content: stretch;
   margin: 1rem 0;
 }
 
+.ad-live a,
 .ad-live img {
+  width: 100%;
   max-width: 100%;
   height: auto;
+}
+
+.ad-live img {
   border-radius: 0.8rem;
   border: 1px solid rgba(15, 74, 52, 0.2);
 }
@@ -618,11 +623,27 @@ h1 {
 
 .story-stack a { text-decoration: none; }
 .story-stack-media li {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.story-card-link {
   display: grid;
+  gap: 0.35rem;
+  color: inherit;
+  cursor: pointer;
+}
+.story-stack-media .story-card-link {
   grid-template-columns: 180px minmax(0, 1fr);
   gap: 1rem;
   align-items: start;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.story-card-link h2,
+.story-card-body h2 {
+  margin: 0.25rem 0 0.35rem;
+}
+.story-card-link:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+  border-radius: 0.7rem;
 }
 .story-picture {
   display: block;
@@ -712,7 +733,7 @@ h1 {
 .nav-links a { color: var(--green); }
 
 @media (max-width: 800px) {
-  .stage-grid, .rail, .lead-card, .principles, .foot-grid, .dossier-layout, .check-form, .story-stack-media li, .page-head-media, .prize-grid { grid-template-columns: 1fr; }
+  .stage-grid, .rail, .lead-card, .principles, .foot-grid, .dossier-layout, .check-form, .story-stack-media .story-card-link, .page-head-media, .prize-grid { grid-template-columns: 1fr; }
   .topbar-inner { align-items: flex-start; flex-direction: column; padding-bottom: 0.9rem; }
   .foot-grid nav { justify-content: flex-start; }
 }

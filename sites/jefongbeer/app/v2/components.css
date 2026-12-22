@@ -237,8 +237,17 @@
 }
 
 .fbv2-news {
+  position: relative;
   align-content: start;
   gap: 8px;
+  cursor: pointer;
+}
+
+.fbv2-news-title a::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
 }
 
 .fbv2-news .fbv2-badge {
@@ -313,6 +322,23 @@
 .fbv2-news-media img {
   height: 100%;
   border-radius: 0;
+  transition: transform 0.35s ease;
+}
+
+@media (hover: hover) {
+  .fbv2-news {
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  }
+
+  .fbv2-news:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--fbv2-primary) 42%, var(--fbv2-border));
+    box-shadow: 0 16px 32px rgba(28, 48, 74, 0.14);
+  }
+
+  .fbv2-news:hover .fbv2-news-media img {
+    transform: scale(1.05);
+  }
 }
 
 .fbv2-profile {
@@ -493,7 +519,9 @@
   .fbv2-card,
   .fbv2-input,
   .fbv2-select,
-  .fbv2-skeleton span {
+  .fbv2-skeleton span,
+  .fbv2-news,
+  .fbv2-news-media img {
     animation: none;
     transition: none;
     transform: none;

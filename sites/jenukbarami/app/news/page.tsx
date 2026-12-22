@@ -35,16 +35,16 @@ export default async function NewsPage({ searchParams }: Props) {
         <ul className="story-stack story-stack-media">
           {stories.map((item, index) => (
             <li key={item.slug}>
-              <Link className="story-picture" href={`/news/${item.slug}`} tabIndex={-1} aria-hidden="true">
-                <img src={storyImage(item.images, index)} alt="" width={640} height={400} loading="lazy" />
+              <Link className="story-card-link" href={`/news/${item.slug}`}>
+                <span className="story-picture">
+                  <img src={storyImage(item.images, index)} alt="" width={640} height={400} loading="lazy" />
+                </span>
+                <span className="story-card-body">
+                  <time dateTime={item.publishedAt}>{formatThaiDate(item.publishedAt)}</time>
+                  <h2>{item.title}</h2>
+                  <p>{item.summary}</p>
+                </span>
               </Link>
-              <div>
-                <time dateTime={item.publishedAt}>{formatThaiDate(item.publishedAt)}</time>
-                <h2>
-                  <Link href={`/news/${item.slug}`}>{item.title}</Link>
-                </h2>
-                <p>{item.summary}</p>
-              </div>
             </li>
           ))}
         </ul>
