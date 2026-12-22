@@ -81,10 +81,14 @@ export function GoldOrnamentDivider({ label }: { label?: string }) {
     <div className="af-gold-divider my-2" aria-hidden={!label}>
       {label ? (
         <span className="af-font-accent text-[11px] tracking-[0.26em] text-[#E8C77B] uppercase whitespace-nowrap">
-          ✦ {label} ✦
+          {label}
         </span>
       ) : (
-        <span className="text-[#E8C77B] text-sm">❖</span>
+        <span className="text-[#E8C77B] text-sm" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+            <path d="M12 3.5 14.2 9H20l-4.6 3.4 1.8 5.6L12 14.8 6.8 18l1.8-5.6L4 9h5.8L12 3.5Z" stroke="currentColor" strokeWidth="1.4" />
+          </svg>
+        </span>
       )}
     </div>
   );

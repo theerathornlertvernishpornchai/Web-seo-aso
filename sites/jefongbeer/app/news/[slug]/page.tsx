@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AdSlot } from "@/components/ad-slot";
 import { ArticleMedia } from "@/components/v2/article-media";
 import { getFeedStoriesState, getFeedStoryLookup } from "@/lib/feed";
 import { formatThaiDate } from "@/lib/format";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { site } from "@/lib/site";
+import { storyImage } from "@/lib/story-image";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -61,6 +63,7 @@ export default async function NewsDetailPage({ params }: Props) {
   const related = feed.status === "ready" ? feed.stories.filter((story) => story.slug !== item.slug).slice(0, 3) : [];
   const sourceName = item.sources[0]?.name;
   const image = item.images[0];
+  const picture = storyImage(item.images);
   const pageUrl = new URL(`/news/${item.slug}`, site.url).toString();
   const jsonLd = {
     "@context": "https://schema.org",
@@ -106,19 +109,18 @@ export default async function NewsDetailPage({ params }: Props) {
         </p>
         <h1>{item.title}</h1>
         {item.summary ? <p className="fbv2-article-summary">{item.summary}</p> : null}
-        {image ? (
-          <ArticleMedia
-            src={image.url}
-            alt=""
-            width={image.width ?? 1280}
-            height={image.height ?? 800}
-          />
-        ) : null}
+        <ArticleMedia
+          src={picture}
+          alt={item.title}
+          width={image?.width ?? 1280}
+          height={image?.height ?? 800}
+        />
         <div className="fbv2-article-body">
           {item.body.map((paragraph) => (
             <p key={paragraph.slice(0, 48)}>{paragraph}</p>
           ))}
         </div>
+        <AdSlot slot="news-article" size="inline" />
         {item.sources.length > 0 ? (
           <footer className="fbv2-article-sources">
             <h2>แหล่งที่มา</h2>

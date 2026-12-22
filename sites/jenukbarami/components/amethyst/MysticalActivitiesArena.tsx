@@ -136,7 +136,7 @@ export function MysticalActivitiesArena() {
                         key={hl}
                         className="rounded-full border border-[#A855F7]/35 bg-[#291844]/80 px-3.5 py-1.5 text-xs font-medium text-[#F5F0FF]"
                       >
-                        ✦ {hl}
+                        {hl}
                       </span>
                     ))}
                   </div>

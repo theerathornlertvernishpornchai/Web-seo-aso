@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdSlot } from "@/components/ad-slot";
 import { EmptyState } from "@/components/v2";
 import { archiveDraws, archiveQuery, archiveYears, drawOptions, getArchiveEntries, matchArchive, monthLabel, monthOptions, parseArchiveFilters } from "@/lib/archive";
 import { site } from "@/lib/site";
@@ -31,6 +32,8 @@ export default async function ArchivePage({ searchParams }: Props) {
         <p>แต่ละงวดคือผลที่ API ของสำนักงานสลากกินแบ่งรัฐบาลส่งกลับมา เลือกเดือนหรืองวดเพื่อดูเลขรางวัลหลัก แล้วเปิดผลเต็มของงวดนั้นได้</p>
         <ArchiveLatest entries={entries} />
       </header>
+
+      <AdSlot slot="archive-draw" size="inline" />
 
       <aside className="fbv2-archive-notice" aria-label="ข้อควรทราบเกี่ยวกับผลย้อนหลัง">
         <p>หน้านี้รวบรวมผลย้อนหลังไว้ค้นหาสะดวก ผลที่ใช้ขึ้นเงินได้คือประกาศของสำนักงานสลากกินแบ่งรัฐบาลเท่านั้น</p>

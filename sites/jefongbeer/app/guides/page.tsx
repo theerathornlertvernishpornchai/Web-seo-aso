@@ -3,7 +3,6 @@ import Link from "next/link";
 import { AdSlot } from "@/components/ad-slot";
 import { EmptyState } from "@/components/v2";
 import { GuideCard } from "@/components/v2/guide-card";
-import { getAds, pickBanner } from "@/lib/ads";
 import { groupGuidesByDraw } from "@/lib/guides";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { guides, site } from "@/lib/site";
@@ -32,8 +31,6 @@ export const metadata: Metadata = {
 
 export default async function GuidesPage() {
   const { groups } = groupGuidesByDraw(guides);
-  const { banners } = await getAds();
-  const hasAd = Boolean(pickBanner(banners, "guides-top")?.image_url);
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -53,10 +50,13 @@ export default async function GuidesPage() {
   return (
     <main className="fbv2-guides-main">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
-      <header className="fbv2-guides-head">
-        <p className="fbv2-kicker">แนวทางเลข</p>
-        <h1>แนวทางที่บันทึกไว้</h1>
-        <p>หน้านี้เก็บสิ่งที่สำนักข่าวรายงานว่าเผยแพร่ในชื่อเจ๊ฟองเบียร์ ไม่ใช่ผลรางวัลและไม่ใช่คำแนะนำให้ซื้อสลาก</p>
+      <header className="fbv2-guides-head fbv2-guides-head-media">
+        <div>
+          <p className="fbv2-kicker">แนวทางเลข</p>
+          <h1>แนวทางที่บันทึกไว้</h1>
+          <p>หน้านี้เก็บสิ่งที่สำนักข่าวรายงานว่าเผยแพร่ในชื่อเจ๊ฟองเบียร์ ไม่ใช่ผลรางวัลและไม่ใช่คำแนะนำให้ซื้อสลาก</p>
+        </div>
+        <img src="/portrait-b.webp" alt="เจ๊ฟองเบียร์ ภาพประกอบหน้าแนวทาง" width={576} height={1024} />
       </header>
 
       <aside className="fbv2-guides-notice" aria-label="ข้อควรทราบ">
@@ -82,7 +82,7 @@ export default async function GuidesPage() {
         </nav>
       ) : null}
 
-      {hasAd ? <AdSlot slot="guides-top" /> : null}
+      <AdSlot slot="guides-top" size="inline" />
 
       {groups.length === 0 ? (
         <EmptyState

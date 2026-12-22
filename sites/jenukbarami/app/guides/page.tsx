@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AdSlot } from "@/components/ad-slot";
-import { guides } from "@/lib/site";
+import { guides, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "แนวทางเลขที่เผยแพร่",
@@ -11,12 +11,15 @@ export const metadata: Metadata = {
 export default function GuidesPage() {
   return (
     <main className="shell page">
-      <header className="page-head">
-        <p className="kicker">แนวทางเลข</p>
-        <h1>แนวทางที่เผยแพร่แล้ว</h1>
-        <p>
-          หน้านี้เก็บสิ่งที่มีรายงานว่าเจ๊นุ๊กบารมีมหาเฮงเผยแพร่สู่สาธารณะ ไม่ใช่ผลรางวัลและไม่ใช่คำแนะนำให้ซื้อสลาก
-        </p>
+      <header className="page-head page-head-media">
+        <div>
+          <p className="kicker">แนวทางเลข</p>
+          <h1>แนวทางที่เผยแพร่แล้ว</h1>
+          <p>
+            หน้านี้เก็บสิ่งที่มีรายงานว่าเจ๊นุ๊กบารมีมหาเฮงเผยแพร่สู่สาธารณะ ไม่ใช่ผลรางวัลและไม่ใช่คำแนะนำให้ซื้อสลาก
+          </p>
+        </div>
+        <img src={site.portrait} alt={site.portraitAlt} width={300} height={300} />
       </header>
       <AdSlot slot="guides-top" />
       <div className="rail page-rail">

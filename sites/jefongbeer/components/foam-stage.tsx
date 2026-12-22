@@ -10,8 +10,8 @@ export function FoamStage() {
       <span className="bubble bubble-b" aria-hidden />
       <span className="bubble bubble-c" aria-hidden />
       <div className="foam-card">
-        <img src="/portrait-a.jpg" alt={site.portraitAlt} width={720} height={960} />
-        <img src="/portrait-b.jpg" alt="" width={720} height={900} />
+        <img src="/portrait-a.webp" alt={site.portraitAlt} width={720} height={960} />
+        <img src="/portrait-b.webp" alt="" width={720} height={900} />
       </div>
     </figure>
   );

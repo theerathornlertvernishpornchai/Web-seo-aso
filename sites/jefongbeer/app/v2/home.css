@@ -288,3 +288,26 @@
     font-size: 1.55rem;
   }
 }
+
+.brand-dispatch {display:grid;grid-template-columns:4fr 5fr;gap:clamp(2rem,6vw,6rem);padding:clamp(2rem,6vw,5rem) max(6vw,calc((100vw - 1080px)/2));background:#fff8e9;color:#342a22;border-bottom:1px solid #dfcbaa}
+.brand-dispatch h2 {font:600 clamp(1.65rem,3vw,2.8rem)/1.35 Georgia,serif;margin:.4rem 0;text-wrap:balance}
+.brand-dispatch p {line-height:1.85;margin:0 0 1rem}
+.brand-dispatch .dispatch-label,.brand-dispatch a {color:#963f17;font-weight:700}
+.fbv2-home-hero {background:radial-gradient(ellipse at 85% 60%,#965326,transparent 55%),#29201d}.fbv2-home-hero-grid {padding-block:clamp(2rem,5vw,5rem)}.fbv2-home-portrait {border-radius:48% 48% 8px 8px}
+@media(max-width:680px){.brand-dispatch{grid-template-columns:1fr;gap:1rem}.fbv2-home-hero-grid{grid-template-columns:1fr}.fbv2-home-portrait{width:min(78vw,300px);justify-self:center}}
+
+/* Personal brand magazine cover */
+.fbv2-home-hero{background:#f5ebdd;color:#30211c;overflow:hidden}
+.fbv2-home-hero-grid{position:relative;grid-template-columns:1fr 1.05fr;min-height:680px;padding:65px 0 0;gap:65px;align-items:end}
+.fbv2-home-hero-copy{align-self:center;padding-bottom:65px;z-index:1}
+.fbv2-home-hero h1{font-size:clamp(3rem,6.7vw,6rem);line-height:1.18;letter-spacing:-.045em;max-width:6em}
+.fbv2-home-hero .fbv2-kicker{color:#9d421d;border-bottom:1px solid #bfa58d;padding-bottom:18px}
+.fbv2-home-lede{color:#645045;font-size:1.15rem;max-width:26em}
+.fbv2-home-portrait{width:100%;height:610px;aspect-ratio:auto;border:0;border-radius:220px 220px 0 0;box-shadow:none;background:#ccaa86}
+.fbv2-home-portrait img{object-position:center 18%}
+.fbv2-home-hero .fbv2-btn-ghost{color:#633a2b;border-color:#baa18e}
+.fbv2-home-hero .fbv2-btn-accent{background:#a94421;color:#fff}
+.fbv2-home-section{padding-block:65px}
+.brand-dispatch{background:#35251f;color:#fff5e5}
+.brand-dispatch .dispatch-label,.brand-dispatch a{color:#f1bd8c}
+@media(max-width:700px){.fbv2-home-hero-grid{grid-template-columns:1fr;gap:10px;padding-top:30px;min-height:0}.fbv2-home-hero-copy{padding-bottom:20px}.fbv2-home-hero h1{font-size:3.6rem;max-width:none}.fbv2-home-portrait{height:420px;width:100%}.fbv2-home-section{padding-block:35px}}

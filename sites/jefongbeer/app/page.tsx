@@ -1,193 +1,236 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { HomeAdSlot } from "@/components/home-ad-slot";
-import { HomePortrait } from "@/components/home-portrait";
-import { Button, EmptyState, ErrorState, NewsCard, ResultCard } from "@/components/v2";
+import { brandColors, muTools } from "@/lib/brand-colors";
+import { sacredPlaces } from "@/lib/mongkol";
+import { siteArticles } from "@/lib/stories";
+import { muArt } from "@/lib/mu-art";
+import { placePhoto } from "@/lib/place-photos";
+import { daysUntilLabel, nextHolyDay } from "@/lib/calendar";
 import { getFeedStoriesState } from "@/lib/feed";
-import { isUnavailableSource, UNAVAILABLE_SOURCE_STATUS } from "@/lib/guides";
+import { formatThaiDate } from "@/lib/format";
 import { getLatestLottery } from "@/lib/lottery";
-import { guides, principles, site } from "@/lib/site";
-import "./v2/components.css";
-import "./v2/home.css";
+import { formatThaiFullDate, todayColor } from "@/lib/mongkol";
+import { guides, site } from "@/lib/site";
+import { storyImage } from "@/lib/story-image";
+import { connection } from "next/server";
 
 export const metadata: Metadata = {
-  title: { absolute: `${site.name} | ข่าว แนวทางเลข และผลสลาก` },
-  description: site.description,
+  title: { absolute: "เจ๊ฟองเบียร์ 888 | ข่าวหวย แนวทางเลข และผลสลาก" },
+  description:
+    "ข่าวหวยเจ๊ฟองเบียร์ แนวทางเลขที่สื่อบันทึก ผลสลากกินแบ่งรัฐบาล และสีมงคลประจำวัน",
   alternates: { canonical: "/" },
 };
 
 export default async function HomePage() {
-  const news = await getFeedStoriesState();
-  const official = await getLatestLottery();
-  const featuredGuides = guides.slice(0, 2);
+  await connection();
+  const [news, official] = await Promise.all([getFeedStoriesState(), getLatestLottery()]);
+  const stories = news.status === "ready" ? news.stories.slice(0, 6) : [];
+  const lead = stories[0];
+  const color = todayColor();
+  const holy = nextHolyDay();
+  const guide = guides[0];
 
   return (
-    <main className="fb-v2 fbv2-home">
-      <section className="fbv2-home-hero" aria-labelledby="home-hero-heading">
-        <div className="fbv2-home-wrap fbv2-home-hero-grid">
-          <div className="fbv2-home-hero-copy">
-            <p className="fbv2-kicker">{site.domain}</p>
-            <h1 id="home-hero-heading">{site.name}</h1>
-            <p className="fbv2-home-lede">
-              คลังข่าวและแนวทางเลขที่สื่อบันทึกไว้ แยกจากผลรางวัลของสำนักงานสลากกินแบ่งรัฐบาล
+    <main className="news-desk">
+      <section className="night-stage" aria-labelledby="brand-title">
+        <img src="/portrait-a.webp" alt={site.portraitAlt} width={768} height={1024} fetchPriority="high" />
+        <div className="night-stage-shade" aria-hidden="true" />
+        <div className="night-stage-bar">
+          <div>
+            <p className="desk-kicker">ข่าวหวยเจ๊ฟองเบียร์ 888</p>
+            <h1 id="brand-title">รางวัลที่ 1 งวดล่าสุด</h1>
+            <p className="night-prize">{official ? official.prizes.first : "------"}</p>
+            <p>
+              {official
+                ? `งวด ${official.label} จากประกาศของสำนักงานสลากกินแบ่งรัฐบาล`
+                : "ยังดึงผลงวดล่าสุดไม่ได้ เปิดหน้าตรวจผล หรือดูเลขที่สื่อบันทึกไว้ก่อน"}
             </p>
-            <div className="fbv2-home-actions">
-              <Button href="/news" variant="accent">
-                ดูข่าวล่าสุด
-              </Button>
-              <Button href="/guides" variant="ghost">
-                ดูแนวทางที่บันทึกไว้
-              </Button>
-              <Button href="/results" variant="ghost">
-                ตรวจผลสลาก
-              </Button>
-            </div>
           </div>
-          <HomePortrait />
-        </div>
-      </section>
-
-      <section id="latest-results" className="fbv2-home-section fbv2-home-results" aria-labelledby="home-results-heading">
-        <div className="fbv2-home-wrap">
-          <div className="fbv2-home-section-head">
-            <div>
-              <p className="fbv2-kicker">ผลประกาศล่าสุด</p>
-              <h2 id="home-results-heading">ผลสลากทางการ</h2>
-            </div>
+          <div className="night-actions">
             <Link href="/results">ตรวจผลสลาก</Link>
+            <Link href="/guides">แนวทางเลขงวดนี้</Link>
           </div>
-          {official ? (
-            <ResultCard draw={official} />
-          ) : (
-            <EmptyState
-              title="ยังแสดงผลประกาศล่าสุดไม่ได้"
-              description="ยังดึงผลจากสำนักงานสลากกินแบ่งรัฐบาลไม่ได้ในขณะนี้ จึงไม่แสดงตัวเลขแทน"
-              action={
-                <a href={site.gloUrl} rel="noopener noreferrer">
-                  ตรวจผลที่สำนักงานสลากกินแบ่งรัฐบาล
-                </a>
-              }
-            />
-          )}
-          {official ? (
-            <p className="fbv2-home-note">
-              ตัวเลขชุดนี้มาจากประกาศของสำนักงานสลากกินแบ่งรัฐบาล ใช้เพื่อตรวจผลเท่านั้น{" "}
-              <a href={official.pdfUrl || site.gloUrl} rel="noopener noreferrer">
-                เปิดแหล่งยืนยันผลทางการ
-              </a>
-            </p>
-          ) : null}
         </div>
       </section>
 
-      <section className="fbv2-home-section fbv2-home-guides" aria-labelledby="home-guides-heading">
-        <div className="fbv2-home-wrap">
-          <div className="fbv2-home-section-head">
-            <div>
-              <p className="fbv2-kicker">แนวทางที่บันทึกไว้</p>
-              <h2 id="home-guides-heading">ตัวเลขที่มีแหล่งให้ย้อน</h2>
-            </div>
-            <Link href="/guides">ดูทั้งหมด</Link>
-          </div>
-          <div className="fbv2-home-guide-grid">
-            {featuredGuides.map((item) => (
-              <article key={item.draw} className="fbv2-card fbv2-home-guide">
-                <p className="fbv2-kicker">บันทึกจากสื่อ</p>
-                <h3>{item.draw}</h3>
-                <p>วันที่เผยแพร่ {item.published}</p>
-                <p>{item.note}</p>
-                <ul>
-                  {item.chips.map((chip) => (
-                    <li key={chip}>{chip}</li>
-                  ))}
-                </ul>
-                {isUnavailableSource(item.href) ? (
-                  <p>
-                    <strong>{item.source}</strong>
-                    <br />
-                    {UNAVAILABLE_SOURCE_STATUS}
-                  </p>
-                ) : (
-                  <p>
-                    <a href={item.href} rel="noopener noreferrer">
-                      {item.source}
-                    </a>
-                  </p>
-                )}
-              </article>
-            ))}
-          </div>
-          <p className="fbv2-home-note">
-            ตัวเลขเป็นแนวทางตามความเชื่อส่วนบุคคล ไม่การันตีผลรางวัล และไม่ใช่ประกาศของสำนักงานสลากกินแบ่งรัฐบาล
+      <section className="night-meta" aria-label="ข้อมูลประจำวัน">
+        <div>
+          <small>ท้าย 2 ตัว</small>
+          <strong>{official ? official.prizes.back2 : "—"}</strong>
+          <em>{official ? `งวด ${official.label}` : "รอผลประกาศ"}</em>
+        </div>
+        <Link href="/auspicious-colors">
+          <small>สีประจำวัน</small>
+          <strong>
+            วัน{color.day} สี{color.name}
+          </strong>
+          <em>{formatThaiFullDate()}</em>
+        </Link>
+        <Link href="/auspicious-calendar">
+          <small>วันพระถัดไป</small>
+          <strong>{holy ? holy.display : "เปิดปฏิทินมงคล"}</strong>
+          <em>{holy ? daysUntilLabel(holy.daysUntil) : "ดูวันพระและวันหวยออก"}</em>
+        </Link>
+        <Link href="/guides">
+          <small>แนวทางล่าสุด</small>
+          <strong>{guide.chips.slice(0, 4).join(" ")}</strong>
+          <em>{guide.draw}</em>
+        </Link>
+      </section>
+
+      {official ? (
+        <section className="desk-wrap night-results" aria-label="ผลสลากงวดล่าสุด">
+          <p>
+            หน้า 3 ตัว <strong>{official.prizes.front3.join(" ")}</strong>
+            <span>ท้าย 3 ตัว <strong>{official.prizes.back3.join(" ")}</strong></span>
           </p>
-        </div>
-      </section>
+        </section>
+      ) : null}
 
-      <section className="fbv2-home-section fbv2-home-news" aria-labelledby="home-news-heading">
-        <div className="fbv2-home-wrap">
-          <div className="fbv2-home-section-head">
-            <div>
-              <p className="fbv2-kicker">ข่าวล่าสุด</p>
-              <h2 id="home-news-heading">ความเคลื่อนไหว</h2>
-            </div>
-            <Link href="/news">ดูข่าวทั้งหมด</Link>
-          </div>
-          {news.status === "ready" ? (
-            <div className="fbv2-home-news-grid">
-              {news.stories.slice(0, 4).map((item) => (
-                <NewsCard
-                  key={item.slug}
-                  href={`/news/${item.slug}`}
-                  title={item.title}
-                  summary={item.summary}
-                  publishedAt={item.publishedAt}
-                  kicker={item.kicker}
-                  imageUrl={item.images[0]?.url}
-                  imageAlt=""
-                  imageWidth={item.images[0]?.width}
-                  imageHeight={item.images[0]?.height}
-                  source={item.sources[0]?.name}
-                />
-              ))}
-            </div>
-          ) : news.status === "error" ? (
-            <ErrorState
-              title="ยังโหลดข่าวล่าสุดไม่ได้"
-              description="ขณะนี้ยังแสดงรายการข่าวไม่ได้ ลองเปิดหน้าข่าวอีกครั้งในภายหลัง"
-              action={<Link href="/news">ไปหน้าข่าวสาร</Link>}
-            />
-          ) : (
-            <EmptyState
-              title="ยังไม่มีข่าวล่าสุดให้แสดง"
-              description="เมื่อมีข่าวที่เผยแพร่แล้ว รายการจะปรากฏที่นี่พร้อมวันที่และแหล่งที่มา"
-              action={<Link href="/news">ไปหน้าข่าวสาร</Link>}
-            />
-          )}
-        </div>
-      </section>
-
-      <div className="fbv2-home-wrap">
+      <div className="desk-wrap home-banner">
         <HomeAdSlot slot="home-leaderboard" />
       </div>
 
-      <section className="fbv2-home-section fbv2-home-trust" aria-labelledby="home-trust-heading">
-        <div className="fbv2-home-wrap">
-          <p className="fbv2-kicker">ความโปร่งใส</p>
-          <h2 id="home-trust-heading">แยกข่าว แนวทาง และผลรางวัล</h2>
-          <ul className="fbv2-home-trust-list">
-            {principles.map((item) => (
-              <li key={item.title}>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </li>
+      <section className="desk-wrap desk-board">
+        <div>
+          <p className="desk-kicker">ข่าวล่าสุด</p>
+          <h2>หัวข้อข่าวหวย</h2>
+          {stories.length ? (
+            <div className="dream-list">
+              {stories.map((story, index) => (
+                <Link className="news-row" href={`/news/${story.slug}`} key={story.slug}>
+                  <img src={storyImage(story.images, index)} alt="" width={296} height={192} />
+                  <span>
+                    <small>{formatThaiDate(story.publishedAt)}</small>
+                    <h3>{story.title}</h3>
+                    <p>{story.summary}</p>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p>ยังดึงข่าวจากระบบไม่ได้ในขณะนี้</p>
+          )}
+        </div>
+        <aside>
+          <p className="desk-kicker">ใบแนวทางล่าสุด</p>
+          <article className="guide-slip">
+            <h3>{guide.draw}</h3>
+            <div className="chip-row">
+              {guide.chips.map((chip) => (
+                <span key={chip}>{chip}</span>
+              ))}
+            </div>
+            <p>{guide.note}</p>
+            <p>
+              <Link href="/guides">เปิดบันทึกแนวทาง</Link>
+            </p>
+          </article>
+          {lead ? (
+            <p style={{ marginTop: "0.8rem" }}>
+              ข่าวเด่น: <Link href={`/news/${lead.slug}`}>{lead.title}</Link>
+            </p>
+          ) : null}
+        </aside>
+      </section>
+
+      <section className="desk-wrap desk-section">
+        <p className="desk-kicker">สีประจำแบรนด์</p>
+        <h2>{brandColors.headline}</h2>
+        <p>{brandColors.note}</p>
+        <div className="color-row" style={{ marginTop: "0.9rem" }}>
+          {brandColors.swatches.map((item) => (
+            <article className="color-chip" key={item.name}>
+              <i style={{ background: item.hex }} />
+              <strong>{item.name}</strong>
+              <span>{item.use}</span>
+              <small>{item.source}</small>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="desk-wrap desk-mu">
+        <p className="desk-kicker">สายมูประจำวัน</p>
+        <h2>สีมงคล ปฏิทิน และเครื่องมือประจำวัน</h2>
+        <p>
+          วันนี้สีประจำวันคือ{color.name} ตามปฏิทินไทยที่ใช้กันทั่วไป ชุดข้อมูลนี้ยืมจากคลังมงคลของแม่น้ำหนึ่ง
+          เพื่อให้เปิดดูคู่กับข่าวหวยได้
+        </p>
+        <div className="tool-grid">
+          {muTools.map((tool) => {
+            const art = muArt[tool.href as keyof typeof muArt];
+            return (
+              <Link href={tool.href} key={tool.href}>
+                {art ? <img src={art.src} alt={art.alt} width={1400} height={900} /> : null}
+                <strong>{tool.title}</strong>
+                <p>{tool.text}</p>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="desk-wrap desk-section">
+        <p className="desk-kicker">พิกัดสายมู</p>
+        <h2>สถานที่ที่คนนิยมไปไหว้</h2>
+        <div className="place-home">
+          {sacredPlaces.filter((item) => ["wat-saman-rattanaram", "erawan-shrine", "wat-sothon"].includes(item.slug)).map((item) => {
+            const photo = placePhoto(item.slug);
+            return (
+              <Link href={`/sacred-places#${item.slug}`} key={item.slug}>
+                {photo ? <img src={photo.src} alt={photo.alt} width={1400} height={900} /> : null}
+                <small>{item.province}</small>
+                <strong>{item.name}</strong>
+                <p>{item.summary}</p>
+              </Link>
+            );
+          })}
+        </div>
+        <p>
+          <Link href="/sacred-places">ดูพิกัดทั้งหมด</Link>
+        </p>
+      </section>
+
+      <section className="desk-wrap desk-section">
+        <p className="desk-kicker">เรื่องราว</p>
+        <h2>ความเชื่อและชีวิตประจำวัน</h2>
+        <div className="story-grid">
+          {siteArticles.slice(0, 3).map((item) => (
+              <Link className="story-card" href={`/articles/${item.slug}`} key={item.slug}>
+                {item.image ? <img src={item.image.src} alt={item.image.alt} width={1400} height={900} /> : null}
+                <span>
+                  <small>{item.kicker}</small>
+                  <strong>{item.title}</strong>
+                  <em>{item.summary}</em>
+                </span>
+              </Link>
             ))}
-          </ul>
-          <p className="fbv2-home-trust-links">
-            <Link href="/about">อ่านประวัติสาธารณะ</Link>
-            <Link href="/policy">นโยบายการเผยแพร่</Link>
+        </div>
+        <p>
+          <Link href="/articles">อ่านเรื่องราวทั้งหมด</Link>
+        </p>
+      </section>
+
+      <section className="desk-wrap about-teaser">
+        <img src="/portrait-a.webp" alt={site.portraitAlt} width={768} height={1024} />
+        <div>
+          <p className="desk-kicker">ประวัติ</p>
+          <h2>เรื่องที่สื่อบันทึกเกี่ยวกับเจ๊ฟองเบียร์</h2>
+          <p>
+            หน้าประวัติเล่าเหตุการณ์ที่มีข่าวรองรับ ตั้งแต่ไลฟ์เดือนกันยายน 2564 งานไหว้ครูปี 2565
+            และสถิติเลขที่สื่อรายงาน โดยไม่ใส่ชื่อจริงหรือวันเกิดที่สื่อหลักยังไม่ได้ยืนยัน
+          </p>
+          <p>
+            <Link href="/about">อ่านประวัติแบบเต็ม</Link>
           </p>
         </div>
       </section>
+
+      <p className="desk-wrap desk-disclaimer">
+        แนวทางและสีมงคลเป็นความเชื่อส่วนบุคคล ผลรางวัลยืนยันได้ที่สำนักงานสลากกินแบ่งรัฐบาลเท่านั้น
+      </p>
     </main>
   );
 }

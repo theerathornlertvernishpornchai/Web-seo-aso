@@ -1,13 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Anuphan } from "next/font/google";
+import { IBM_Plex_Sans_Thai, Prompt } from "next/font/google";
+import { AdSlot } from "@/components/ad-slot";
 import { SiteChrome } from "@/components/site-chrome";
 import { site } from "@/lib/site";
 import "./globals.css";
+import "./news-desk.css";
+import "./redesign.css";
 
-const anuphan = Anuphan({
+const plex = IBM_Plex_Sans_Thai({
   subsets: ["thai", "latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+});
+
+const prompt = Prompt({
+  subsets: ["thai", "latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+  variable: "--font-display",
 });
 
 export const metadata: Metadata = {
@@ -37,7 +47,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f4a34",
+  themeColor: "#08352A",
   width: "device-width",
   initialScale: 1,
 };
@@ -67,9 +77,9 @@ const jsonLd = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="th">
-      <body className={anuphan.className}>
+      <body className={`${plex.className} ${prompt.variable}`}>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <SiteChrome>{children}</SiteChrome>
+        <SiteChrome footerAd={<AdSlot slot="site-footer" size="inline" />}>{children}</SiteChrome>
       </body>
     </html>
   );

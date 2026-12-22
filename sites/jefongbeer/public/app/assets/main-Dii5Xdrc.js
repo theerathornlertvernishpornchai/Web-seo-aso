@@ -2,7 +2,7 @@
     <header class="site-header">
       <div class="container header-inner">
         <a class="brand-link" href="./index.html">
-          <img class="brand-avatar" src="./images/mascot.png" alt="โลโก้แอป เจ๊ฟองเบียร์งวดนี้" width="44" height="44" />
+          <img class="brand-avatar" src="./images/mascot.webp" alt="โลโก้แอป เจ๊ฟองเบียร์งวดนี้" width="44" height="44" />
           <div>
             <div class="brand-name">เจ๊ฟองเบียร์งวดนี้</div>
             <div class="brand-tagline">Jeh Fongbeer Huay Official</div>
@@ -29,7 +29,7 @@
         <div class="footer-grid">
           <div class="footer-col">
             <a class="brand-link" href="./index.html" style="margin-bottom:12px;">
-              <img class="brand-avatar" src="./images/mascot.png" alt="เจ๊ฟองเบียร์งวดนี้" width="44" height="44" loading="lazy" />
+              <img class="brand-avatar" src="./images/mascot.webp" alt="เจ๊ฟองเบียร์งวดนี้" width="44" height="44" loading="lazy" />
               <div>
                 <div class="brand-name">เจ๊ฟองเบียร์งวดนี้</div>
                 <div class="brand-tagline">ตรวจผลสลาก • กิจกรรม • ข่าวสาร</div>

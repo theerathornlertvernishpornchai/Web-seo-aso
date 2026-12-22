@@ -462,7 +462,7 @@ export default function BannerClient() {
 
           <header className="jf-brand">
             <div className="jf-brand-left">
-              <img src="/app/images/mascot.png" alt="เจ๊ฟองเบียร์งวดนี้" width={34} height={34} />
+              <img src="/app/images/mascot.webp" alt="เจ๊ฟองเบียร์งวดนี้" width={34} height={34} />
               <div>
                 <div className="jf-brand-title">เจ๊ฟองเบียร์งวดนี้</div>
                 <div className="jf-brand-sub">ตรวจผลสลาก • กิจกรรม • ข่าวสาร</div>
@@ -545,7 +545,7 @@ export default function BannerClient() {
                         sizes="(max-width: 520px) 100vw, 520px"
                       />
                       <img
-                        src={`${s.src}.jpg`}
+                        src={`${s.src}.webp`}
                         alt={s.alt}
                         width={1280}
                         height={720}

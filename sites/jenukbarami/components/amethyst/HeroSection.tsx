@@ -123,7 +123,7 @@ export function HeroSection() {
               href="/app/about"
               className="text-[#ADA0C5] transition hover:text-[#F5F0FF]"
             >
-              อ่านรายละเอียดและข้อจำกัดของแอป →
+              อ่านรายละเอียดและข้อจำกัดของแอป
             </Link>
           </div>
         </motion.div>
@@ -178,7 +178,7 @@ export function HeroSection() {
             <div className="af-phone-frame">
               <div className="af-phone-screen aspect-[1170/2532]">
                 <Image
-                  src="/amethyst/screenshots/01-home-screen.png"
+                  src="/amethyst/screenshots/01-home-screen.webp"
                   alt="หน้าจอหลักแอปเจ๊นุ๊กบารมี แสดงผลสลากกินแบ่งรัฐบาลล่าสุดและนับถอยหลังวันออกรางวัล"
                   width={1170}
                   height={2532}

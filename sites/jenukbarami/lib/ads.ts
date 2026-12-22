@@ -57,6 +57,53 @@ export async function getAds(): Promise<AdsPayload> {
   }
 }
 
+const SIZE_SLOTS: Record<"leaderboard" | "inline" | "rectangle", string[]> = {
+  leaderboard: ["728x90", "1200x300", "970x250", "leaderboard"],
+  inline: ["728x90", "320x100", "1200x300", "inline"],
+  rectangle: ["300x250", "160x600", "rectangle", "sidebar"],
+};
+
 export function pickBanner(banners: AdBanner[], slot: string): AdBanner | null {
   return banners.find((banner) => banner.slot.toLowerCase() === slot.toLowerCase()) ?? banners[0] ?? null;
+}
+
+export function pickBannerForSlot(
+  banners: AdBanner[],
+  slot: string,
+  size: "leaderboard" | "inline" | "rectangle",
+): AdBanner | null {
+  if (banners.length === 0) return null;
+  const exact = banners.find((banner) => banner.slot.toLowerCase() === slot.toLowerCase());
+  if (exact) return exact;
+  for (const name of SIZE_SLOTS[size]) {
+    const match = banners.find((banner) => banner.slot.toLowerCase() === name);
+    if (match) return match;
+  }
+  return banners[0] ?? null;
+}
+
+export function toPlayableVideo(url: string): { kind: "iframe" | "video"; src: string } | null {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, "");
+    if (host === "youtu.be") {
+      const id = parsed.pathname.replace(/^\//, "").split("/")[0];
+      if (id) return { kind: "iframe", src: `https://www.youtube.com/embed/${id}` };
+    }
+    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+      const id =
+        parsed.searchParams.get("v") ||
+        parsed.pathname.match(/\/embed\/([^/?#]+)/)?.[1] ||
+        parsed.pathname.match(/\/shorts\/([^/?#]+)/)?.[1];
+      if (id) return { kind: "iframe", src: `https://www.youtube.com/embed/${id}` };
+    }
+    if (host === "vimeo.com") {
+      const id = parsed.pathname.split("/").filter(Boolean)[0];
+      if (id && /^\d+$/.test(id)) return { kind: "iframe", src: `https://player.vimeo.com/video/${id}` };
+    }
+    if (/\.(mp4|webm|ogg)(\?|$)/i.test(parsed.pathname)) return { kind: "video", src: url };
+    return { kind: "iframe", src: url };
+  } catch {
+    return null;
+  }
 }

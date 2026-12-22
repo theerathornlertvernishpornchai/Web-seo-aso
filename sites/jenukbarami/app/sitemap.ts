@@ -1,13 +1,24 @@
 import type { MetadataRoute } from "next";
 import { site } from "@/lib/site";
+import { siteArticles } from "@/lib/stories";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
+  const paths = [
     "/",
     "/guides",
     "/news",
     "/results",
     "/archive",
+    "/mu",
+    "/auspicious-colors",
+    "/auspicious-calendar",
+    "/dreams",
+    "/prayers",
+    "/sacred-places",
+    "/sacred-symbols",
+    "/horoscope",
+    "/daily-tarot",
+    "/articles",
     "/faq",
     "/about",
     "/policy",
@@ -15,7 +26,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/app/about",
     "/app/privacy",
     "/app/contact",
-  ].map((path) => ({
+    ...siteArticles.map((item) => `/articles/${item.slug}`),
+  ];
+  return paths.map((path) => ({
     url: new URL(path, site.url).toString(),
     changeFrequency: path === "/news" ? "daily" : "weekly",
     priority: path === "/" ? 1 : path === "/app" ? 0.9 : 0.7,

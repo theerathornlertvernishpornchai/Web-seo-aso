@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { AdSlot } from "@/components/ad-slot";
 import { EmptyState, ErrorState, NewsCard } from "@/components/v2";
-import { getAds, pickBanner } from "@/lib/ads";
 import { getFeedStoriesState } from "@/lib/feed";
+import { storyImage } from "@/lib/story-image";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { site } from "@/lib/site";
 
@@ -55,8 +55,6 @@ export default async function NewsPage({ searchParams }: Props) {
   const pages = Math.ceil(feed.stories.length / pageSize);
   if (feed.status !== "error" && page > Math.max(1, pages)) notFound();
   const stories = feed.stories.slice((page - 1) * pageSize, page * pageSize);
-  const { banners } = await getAds();
-  const hasAd = Boolean(pickBanner(banners, "news-inline")?.image_url);
   const canonicalPath = page > 1 ? `/news?page=${page}` : "/news";
   const jsonLd = {
     "@context": "https://schema.org",
@@ -81,7 +79,7 @@ export default async function NewsPage({ searchParams }: Props) {
         <h1>ข่าวทั้งหมด</h1>
         <p>เรียงจากเรื่องล่าสุด พร้อมวันที่และแหล่งที่มา แยกจากหน้าแนวทางเลข</p>
       </header>
-      {hasAd ? <AdSlot slot="news-inline" /> : null}
+      <AdSlot slot="news-inline" size="inline" />
       {feed.status === "error" ? (
         <ErrorState
           title="ยังโหลดรายการข่าวไม่ได้"
@@ -98,7 +96,7 @@ export default async function NewsPage({ searchParams }: Props) {
         <>
         <h2 className="fbv2-news-list-heading">รายการข่าวล่าสุด</h2>
         <ul className="fbv2-news-grid">
-          {stories.map((item) => (
+          {stories.map((item, index) => (
             <li key={item.slug}>
               <NewsCard
                 href={`/news/${item.slug}`}
@@ -106,8 +104,8 @@ export default async function NewsPage({ searchParams }: Props) {
                 summary={item.summary}
                 publishedAt={item.publishedAt}
                 kicker={item.kicker}
-                imageUrl={item.images[0]?.url}
-                imageAlt=""
+                imageUrl={storyImage(item.images, index)}
+                imageAlt={item.title}
                 imageWidth={item.images[0]?.width}
                 imageHeight={item.images[0]?.height}
                 source={item.sources[0]?.name}

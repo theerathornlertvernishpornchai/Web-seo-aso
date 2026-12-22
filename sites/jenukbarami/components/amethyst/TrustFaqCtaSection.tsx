@@ -98,7 +98,7 @@ export function TrustFaqCtaSection() {
                   href="/app/privacy"
                   className="text-sm font-medium text-[#D8B4FE] underline-offset-4 hover:text-[#E8C77B] hover:underline"
                 >
-                  อ่านนโยบายความเป็นส่วนตัวฉบับเต็ม →
+                  อ่านนโยบายความเป็นส่วนตัวฉบับเต็ม
                 </Link>
               </div>
             </div>

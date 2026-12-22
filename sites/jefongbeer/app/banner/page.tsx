@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     title: "แบนเนอร์ | เจ๊ฟองเบียร์งวดนี้",
     description:
       "พร้อมสนุก เปิดประสบการณ์ใหม่ — ตรวจผลสลากกินแบ่งรัฐบาล ข่าวสาร และมินิเกมความบันเทิง",
-    images: ["/app/images/og-share.jpg"],
+    images: ["/app/images/og-share.webp"],
     locale: "th_TH",
     type: "website",
   },

@@ -79,7 +79,7 @@ export function SiteHeader() {
       </a>
       <div className="fbv2-mast-bar">
         <Link href="/" className="fbv2-brand fbv2-brand-full fbv2-mast-brand" aria-label={brandLogo.homeLabel}>
-          <BrandLogo className="fbv2-brand-logo" variant="onLight" />
+          <BrandLogo className="fbv2-brand-logo" variant="onDark" />
         </Link>
 
         <div className="fbv2-mast-desktop">
@@ -129,7 +129,7 @@ export function SiteHeader() {
                 aria-label={brandLogo.homeLabel}
                 onClick={() => closeMenu(false)}
               >
-                <BrandLogo className="fbv2-brand-logo" variant="onLight" />
+                <BrandLogo className="fbv2-brand-logo" variant="onDark" />
               </Link>
               <button ref={closeRef} type="button" className="fbv2-icon-btn" aria-label="ปิดเมนู" onClick={() => closeMenu()}>
                 <MenuIcon open />

@@ -74,6 +74,14 @@ export const aboutSources: AboutSource[] = [
     url: "https://siamrath.co.th/variety/3382069c-f683-495b-a0f8-5b6a0cb3933f",
   },
   {
+    id: "siamrath-สามเจ้าแม่",
+    outlet: "สยามรัฐ",
+    topic: "จัดเจ๊ฟองเบียร์เป็นหนึ่งในสามเจ้าแม่ใบ้หวยที่ถูกพูดถึงก่อนงวด 17 กุมภาพันธ์ 2565",
+    dateIso: "2022-02-16",
+    dateLabel: "16 ก.พ. 2565",
+    url: "https://siamrath.co.th/variety/cbbc065d-caba-438c-aa68-323d68471d64",
+  },
+  {
     id: "komchadluek-515605",
     outlet: "คมชัดลึก",
     topic: "โพสต์ขอโทษผู้ติดตามหลังแนวทางไม่เข้าหลายงวด",
@@ -88,6 +96,14 @@ export const aboutSources: AboutSource[] = [
     dateIso: "2022-11-21",
     dateLabel: "21 พ.ย. 2565",
     url: "https://thethaiger.com/th/news/712689/",
+  },
+  {
+    id: "dailynews-1890036",
+    outlet: "เดลินิวส์",
+    topic: "ไลฟ์วันที่ 13 มกราคม 2566 ที่เปิดภาพในโทรศัพท์ให้เห็นก่อนงวด 17 มกราคม 2566",
+    dateIso: "2023-01-13",
+    dateLabel: "13 ม.ค. 2566",
+    url: "https://www.dailynews.co.th/news/1890036/",
   },
   {
     id: "mekkhala-profile",
@@ -195,6 +211,13 @@ export const aboutTimeline: AboutTimelineEvent[] = [
     title: "งานไหว้ครูบวงสรวงประจำปี",
     detail: "บริษัท เจ้ฟองเบียร์ 888 จำกัด จัดงานสองวัน คืนแรกมีศิลปินลูกทุ่งขึ้นแสดง คืนที่สองเป็นพิธีบวงสรวง",
     sourceIds: ["thaiger-712689"],
+  },
+  {
+    dateIso: "2023-01-13",
+    dateLabel: "13 ม.ค. 2566",
+    title: "ไลฟ์เปิดภาพในโทรศัพท์ก่อนงวดแรกของปี",
+    detail: "เดลินิวส์รายงานว่าเธอไม่เอ่ยตัวเลข แต่เปิดภาพในโทรศัพท์ให้เห็นผ่านกล้อง และให้เครดิตเพจเจ๊ฟองเบียร์ 888",
+    sourceIds: ["dailynews-1890036"],
   },
   {
     dateIso: "2026-10-28",

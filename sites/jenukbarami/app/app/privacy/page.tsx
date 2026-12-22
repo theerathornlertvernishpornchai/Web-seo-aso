@@ -322,7 +322,7 @@ export default function AmethystPrivacyPage() {
                 </p>
                 <p className="mt-2 flex flex-wrap items-center gap-4">
                   <Link href="/app/contact" className="text-[#D8B4FE] hover:text-[#E8C77B] hover:underline">
-                    ไปที่หน้า Contact &amp; Support →
+                    ไปที่หน้าติดต่อและช่วยเหลือ
                   </Link>
                   <a
                     href={amethystConfig.gloUrl}

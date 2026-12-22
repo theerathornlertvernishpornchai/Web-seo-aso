@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdSlot } from "@/components/ad-slot";
 import { getRecentDraws } from "@/lib/lottery";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default async function ArchivePage() {
         <h1>ผลย้อนหลัง</h1>
         <p>แต่ละแถวคือผลที่ API ของสำนักงานสลากกินแบ่งรัฐบาลส่งกลับมา</p>
       </header>
+      <AdSlot slot="archive-draw" size="inline" />
       {draws.length === 0 ? (
         <p className="empty">ยังดึงผลย้อนหลังไม่ได้</p>
       ) : (

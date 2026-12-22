@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdSlot } from "@/components/ad-slot";
 import { Badge, Button, EmptyState, ErrorState, Input, Select } from "@/components/v2";
 import { N3Board, PrizeBoard, PrizeLists, TicketOutcomePanel } from "@/components/v2/official-results";
 import { serializeJsonLd } from "@/lib/json-ld";
@@ -124,6 +125,8 @@ export default async function ResultsPage({ searchParams }: Props) {
         <h1>{baseTitle}</h1>
         <p>ผลรางวัลดึงจากสำนักงานสลากกินแบ่งรัฐบาลโดยตรง ไม่มีการแก้ไข คาดเดา หรือเติมตัวเลขแทน</p>
       </header>
+
+      <AdSlot slot="results-check" size="inline" />
 
       <section className="fbv2-results-section fbv2-results-draw" aria-labelledby="results-draw-heading">
         <div className="fbv2-results-draw-head">

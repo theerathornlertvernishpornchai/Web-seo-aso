@@ -11,6 +11,24 @@
 .fbv2-guides-head {
   max-width: 40rem;
 }
+.fbv2-guides-head-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: 24px;
+  align-items: center;
+  max-width: none;
+}
+.fbv2-guides-head-media img {
+  width: 160px;
+  height: 200px;
+  object-fit: cover;
+  object-position: center 18%;
+  border-radius: 16px;
+}
+@media (max-width: 700px) {
+  .fbv2-guides-head-media { grid-template-columns: 1fr; }
+  .fbv2-guides-head-media img { width: 140px; height: 176px; }
+}
 
 .fbv2-guides-head h1 {
   margin: 6px 0 8px;

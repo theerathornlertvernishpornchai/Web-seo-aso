@@ -1,15 +1,15 @@
 :root {
-  --fbv2-primary: #132c45;
-  --fbv2-accent: #e5bf63;
-  --fbv2-background: #f3f6f8;
-  --fbv2-surface: #ffffff;
-  --fbv2-text: #13283d;
-  --fbv2-text-muted: #3d5368;
-  --fbv2-on-primary: #f3f6f8;
-  --fbv2-on-accent: #13283d;
-  --fbv2-border: rgba(19, 44, 69, 0.12);
-  --fbv2-focus: #8d6416;
-  --fbv2-danger: #8b2e2e;
+  --fbv2-primary: #1c140e;
+  --fbv2-accent: #c9842a;
+  --fbv2-background: #f4ead8;
+  --fbv2-surface: #fffaf1;
+  --fbv2-text: #24180f;
+  --fbv2-text-muted: #6b4a2d;
+  --fbv2-on-primary: #f8edd2;
+  --fbv2-on-accent: #2a1606;
+  --fbv2-border: rgba(154, 52, 18, 0.16);
+  --fbv2-focus: #b42318;
+  --fbv2-danger: #b42318;
   --fbv2-font-thai: "Noto Sans Thai", sans-serif;
   --fbv2-font-en: "Manrope", sans-serif;
   --fbv2-space-1: 8px;

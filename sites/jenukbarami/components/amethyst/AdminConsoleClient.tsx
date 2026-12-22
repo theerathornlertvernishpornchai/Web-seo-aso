@@ -575,8 +575,8 @@ export function AdminConsoleClient() {
                           }`}
                         >
                           {check.valid
-                            ? "✓ HTTPS & Domain Allowlist ผ่านเกณฑ์ พร้อมบันทึกและเปิดใช้งาน"
-                            : `✕ ${check.reason}`}
+                            ? "ผ่านเกณฑ์ HTTPS และรายชื่อโดเมน พร้อมบันทึกและเปิดใช้งาน"
+                            : `ไม่ผ่าน: ${check.reason}`}
                         </p>
                       </div>
 

@@ -18,7 +18,7 @@ export const previewNewsFixtures: PreviewNewsFixture[] = [
     summary: "ข้อมูลตัวอย่างสำหรับตรวจ News Card กรณีมีรูป ไม่ใช่ข่าวจากฟีด Production",
     publishedAt: "2026-12-12T05:22:00.000Z",
     kicker: "TEST DATA",
-    imageUrl: "/portrait-a.jpg",
+    imageUrl: "/portrait-a.webp",
   },
   {
     id: "without-image",
@@ -48,6 +48,6 @@ export const previewNewsFixtures: PreviewNewsFixture[] = [
       "ข้อมูลตัวอย่างสำหรับตรวจย่อหน้าข่าวที่ยาวขึ้น การ์ดนี้ใช้ข้อความสมมติที่ติดป้าย TEST DATA ชัดเจน ไม่ดึงเนื้อหาจาก CMS API หรือหน้า /news และไม่ใช้แทนข่าวจริงบนเว็บไซต์",
     publishedAt: "2026-11-16T04:30:00.000Z",
     kicker: "ข้อมูลตัวอย่าง",
-    imageUrl: "/portrait-b.jpg",
+    imageUrl: "/portrait-b.webp",
   },
 ];

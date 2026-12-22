@@ -6,7 +6,7 @@ import"./modulepreload-polyfill-B5Qt9EMX.js";/* empty css             */const A=
     <div class="admin-shell">
       <header class="admin-topbar">
         <a class="brand-link" href="./index.html">
-          <img class="brand-avatar" src="./images/mascot.png" alt="เจ๊ฟองเบียร์งวดนี้" width="40" height="40" />
+          <img class="brand-avatar" src="./images/mascot.webp" alt="เจ๊ฟองเบียร์งวดนี้" width="40" height="40" />
           <div>
             <div class="brand-name" style="font-size:18px;">เจ๊ฟองเบียร์งวดนี้ Admin</div>
             <div class="brand-tagline">Remote App Configuration</div>
@@ -18,7 +18,7 @@ import"./modulepreload-polyfill-B5Qt9EMX.js";/* empty css             */const A=
       <main class="admin-main">
         <div class="login-wrap">
           <div class="login-head">
-            <img src="./images/mascot.png" alt="เจ๊ฟองเบียร์งวดนี้" />
+            <img src="./images/mascot.webp" alt="เจ๊ฟองเบียร์งวดนี้" />
             <h1>เข้าสู่ระบบผู้ดูแล (Admin)</h1>
             <p>จำกัดสิทธิ์การแก้ไข App Configuration เฉพาะผู้ดูแลระบบ</p>
           </div>
@@ -65,7 +65,7 @@ import"./modulepreload-polyfill-B5Qt9EMX.js";/* empty css             */const A=
     <div class="preview-phone">
       <div class="preview-screen">
         <div class="preview-modal">
-          <img src="./images/mascot.png" alt="Mascot" style="width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);margin:0 auto;" />
+          <img src="./images/mascot.webp" alt="Mascot" style="width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);margin:0 auto;" />
           <h3>${s(t.disclaimer.title||"ข้อชี้แจง")}</h3>
           <div style="text-align:center;font-size:10px;color:var(--muted);">เวอร์ชัน ${s(t.version)}</div>
           <p>${s(t.disclaimer.message)}</p>
@@ -82,7 +82,7 @@ import"./modulepreload-polyfill-B5Qt9EMX.js";/* empty css             */const A=
       <header class="admin-topbar">
         <div style="display:flex;align-items:center;gap:14px;">
           <a class="brand-link" href="./index.html">
-            <img class="brand-avatar" src="./images/mascot.png" alt="เจ๊ฟองเบียร์งวดนี้" width="40" height="40" />
+            <img class="brand-avatar" src="./images/mascot.webp" alt="เจ๊ฟองเบียร์งวดนี้" width="40" height="40" />
             <div>
               <div class="brand-name" style="font-size:18px;">App Configuration</div>
               <div class="brand-tagline">ระบบจัดการหลังบ้าน เจ๊ฟองเบียร์งวดนี้</div>

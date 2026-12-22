@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EmptyState, ErrorState, NewsCard } from "@/components/v2";
 import { mentionsJeFongBeer } from "@/lib/about";
 import { getFeedStoriesState } from "@/lib/feed";
+import { storyImage } from "@/lib/story-image";
 
 const MAX_RELATED = 3;
 
@@ -35,7 +36,7 @@ export async function AboutRelatedNews() {
   return (
     <>
       <ul className="fbv2-about-news-grid">
-        {related.map((item) => (
+        {related.map((item, index) => (
           <li key={item.slug}>
             <NewsCard
               href={`/news/${item.slug}`}
@@ -43,8 +44,8 @@ export async function AboutRelatedNews() {
               summary={item.summary}
               publishedAt={item.publishedAt}
               kicker={item.kicker}
-              imageUrl={item.images[0]?.url}
-              imageAlt=""
+              imageUrl={storyImage(item.images, index)}
+              imageAlt={item.title}
               imageWidth={item.images[0]?.width}
               imageHeight={item.images[0]?.height}
               source={item.sources[0]?.name}

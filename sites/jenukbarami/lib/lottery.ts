@@ -11,19 +11,22 @@ type Prizes = {
 
 const LATEST_URL = "https://www.glo.or.th/api/lottery/getLatestLottery";
 const BY_DATE_URL = "https://www.glo.or.th/api/checking/getLotteryResult";
+const PERIODS_URL = "https://www.glo.or.th/api/lottery/getPeriodsByYear";
 
 type PrizeNumber = { round?: number; value?: string };
 type PrizeGroup = { price?: string; number?: PrizeNumber[] };
 
+type DrawBody = {
+  date?: string;
+  pdf_url?: string;
+  displayDate?: { date?: string; month?: string; year?: string };
+  data?: Record<string, PrizeGroup>;
+  n3?: Record<string, PrizeGroup>;
+};
+
 type RawResponse = {
   status?: boolean;
-  response?: {
-    date?: string;
-    pdf_url?: string;
-    displayDate?: { date?: string; month?: string; year?: string };
-    data?: Record<string, PrizeGroup>;
-    n3?: Record<string, PrizeGroup>;
-  };
+  response?: DrawBody & { result?: DrawBody | null };
 };
 
 export type LotteryDraw = {
@@ -46,8 +49,24 @@ function pair(list: string[]): [string, string] {
   return [list[0] ?? "—", list[1] ?? "—"];
 }
 
+function labelFromIso(iso: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return iso;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  return `${day} ${thaiMonths[month] ?? ""} ${year + 543}`;
+}
+
+function unwrapBody(raw: RawResponse): DrawBody | null {
+  const response = raw.response;
+  if (!response) return null;
+  if ("result" in response) return response.result ?? null;
+  return response;
+}
+
 function toDraw(raw: RawResponse): LotteryDraw | null {
-  const body = raw.response;
+  const body = unwrapBody(raw);
   const data = body?.data;
   const first = values(data?.first)[0];
   if (!body || !first) return null;
@@ -58,7 +77,10 @@ function toDraw(raw: RawResponse): LotteryDraw | null {
   const n3 = body.n3;
   return {
     date: body.date ?? "",
-    label: day && monthIndex && year ? `${Number(day)} ${thaiMonths[monthIndex] ?? ""} ${year + 543}` : body.date ?? "",
+    label:
+      day && monthIndex && year
+        ? `${Number(day)} ${thaiMonths[monthIndex] ?? ""} ${year + 543}`
+        : labelFromIso(body.date ?? ""),
     pdfUrl: body.pdf_url,
     prizes: {
       first,
@@ -100,6 +122,7 @@ async function postLottery(url: string, body?: unknown): Promise<LotteryDraw | n
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: body ? JSON.stringify(body) : undefined,
       cache: "no-store",
+      signal: AbortSignal.timeout(8000),
     });
     if (!response.ok) return null;
     return toDraw((await response.json()) as RawResponse);
@@ -124,6 +147,44 @@ export function getLotteryByDate(day: string, month: string, year: string) {
     month: month.padStart(2, "0"),
     year: civilYear(year),
   });
+}
+
+export type DrawPeriod = { date: string; label: string };
+
+export async function getDrawPeriods(year: string): Promise<DrawPeriod[]> {
+  await connection();
+  try {
+    const response = await fetch(PERIODS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ year: civilYear(year), type: "BLOCKED" }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return [];
+    const data = (await response.json()) as { response?: { result?: { date?: string }[] } };
+    const seen = new Set<string>();
+    const periods: DrawPeriod[] = [];
+    for (const item of data.response?.result ?? []) {
+      if (!item.date || seen.has(item.date)) continue;
+      seen.add(item.date);
+      const [civil, month, day] = item.date.split("-");
+      periods.push({
+        date: item.date,
+        label: `${Number(day)} ${thaiMonths[Number(month)] ?? ""} ${Number(civil) + 543}`,
+      });
+    }
+    return periods.sort((left, right) => left.date.localeCompare(right.date));
+  } catch {
+    return [];
+  }
+}
+
+export async function getNextDrawPeriod(afterDate?: string): Promise<DrawPeriod | null> {
+  const latestDate = afterDate || (await getLatestLottery())?.date || "";
+  const year = latestDate.slice(0, 4) || "2026";
+  const periods = [...(await getDrawPeriods(year)), ...(await getDrawPeriods(String(Number(year) + 1)))];
+  return periods.find((period) => !latestDate || period.date > latestDate) ?? null;
 }
 
 const recentDates = [

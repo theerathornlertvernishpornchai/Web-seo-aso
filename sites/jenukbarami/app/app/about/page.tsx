@@ -210,10 +210,10 @@ export default function AmethystAboutPage() {
             </ul>
             <div className="mt-6 flex flex-wrap gap-3 text-sm">
               <Link href="/app/privacy" className="text-[#E8C77B] hover:underline">
-                อ่าน Privacy Policy →
+                อ่าน Privacy Policy
               </Link>
               <Link href="/app/contact" className="text-[#D8B4FE] hover:underline">
-                ติดต่อ &amp; ช่วยเหลือ →
+                ติดต่อและช่วยเหลือ
               </Link>
             </div>
           </div>
