@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DeferredImage } from "@/components/deferred-image";
 import { HomeAdSlot } from "@/components/home-ad-slot";
 import { brandColors, muTools } from "@/lib/brand-colors";
 import { sacredPlaces } from "@/lib/mongkol";
@@ -33,9 +34,19 @@ export default async function HomePage() {
 
   return (
     <main className="news-desk">
-      <link rel="preload" href="/portrait-a.webp" as="image" fetchPriority="high" />
+      <link rel="preload" href="/portrait-a-mobile.webp" as="image" fetchPriority="high" media="(max-width: 767px)" />
+      <link rel="preload" href="/portrait-a.webp" as="image" fetchPriority="high" media="(min-width: 768px)" />
       <section className="night-stage" aria-labelledby="brand-title">
-        <img src="/portrait-a.webp" alt={site.portraitAlt} width={768} height={1024} fetchPriority="high" decoding="async" />
+        <img
+          src="/portrait-a-mobile.webp"
+          srcSet="/portrait-a-mobile.webp 720w, /portrait-a.webp 768w"
+          sizes="(max-width: 767px) 92vw, 768px"
+          alt={site.portraitAlt}
+          width={768}
+          height={1024}
+          fetchPriority="high"
+          decoding="async"
+        />
         <div className="night-stage-shade" aria-hidden="true" />
         <div className="night-stage-bar">
           <div>
@@ -102,7 +113,7 @@ export default async function HomePage() {
             <div className="dream-list">
               {stories.map((story, index) => (
                 <Link className="news-row" href={`/news/${story.slug}`} key={story.slug}>
-                  <img src={storyImage(story.images, index)} alt="" width={296} height={192} loading="lazy" decoding="async" />
+                  <DeferredImage src={storyImage(story.images, index)} alt="" width={296} height={192} />
                   <span>
                     <small>{formatThaiDate(story.publishedAt)}</small>
                     <h3>{story.title}</h3>

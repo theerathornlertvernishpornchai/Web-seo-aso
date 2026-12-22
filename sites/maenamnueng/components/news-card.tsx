@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeferredImage } from "@/components/deferred-image";
 import { formatThaiDate, visibleKicker } from "@/lib/format";
 
 export function NewsCard({
@@ -24,12 +25,11 @@ export function NewsCard({
       <Link href={href} className="news-card-link">
         <span className="news-card-media">
           {image ? (
-            <img
+            <DeferredImage
               src={image.src}
               alt={image.alt}
               width={image.width || 640}
               height={image.height || 360}
-              loading="lazy"
               className="news-card-img"
             />
           ) : (

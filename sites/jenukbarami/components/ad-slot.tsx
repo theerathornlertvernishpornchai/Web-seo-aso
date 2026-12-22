@@ -1,3 +1,4 @@
+import { DeferredBannerImage } from "@/components/deferred-banner-image";
 import { getAds, pickBannerForSlot, toPlayableVideo } from "@/lib/ads";
 
 type AdSize = "leaderboard" | "inline" | "rectangle";
@@ -103,13 +104,11 @@ export async function AdSlot({ slot, size = "inline" }: { slot: string; size?: A
       <aside className="ad-live" data-ad-slot={slot} aria-label={`พื้นที่โฆษณา ${slot}`}>
         <span className="ad-preview-label">โฆษณา</span>
         <a href={banner.target_url} target="_blank" rel="noopener noreferrer sponsored">
-          <img
+          <DeferredBannerImage
             src={banner.image_url}
             alt={banner.alt || banner.title}
             width={banner.width || 728}
             height={banner.height || 90}
-            loading="lazy"
-            decoding="async"
           />
         </a>
       </aside>

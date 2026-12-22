@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { DeferredBannerImage } from "@/components/deferred-banner-image";
 import { getAds, pickBannerForSlot, toPlayableVideo } from "@/lib/ads";
 
 const AD_TARGET_URL = "https://app.xn--72c9aa4a3c0b4a1f0cfg2c.com/";
@@ -134,12 +135,11 @@ export async function AdSlot({
           rel="noopener noreferrer sponsored"
           className="block overflow-hidden rounded-lg border border-gold/40 bg-white shadow-sm transition hover:opacity-95"
         >
-          <img
+          <DeferredBannerImage
             src={banner.image_url}
             alt={banner.alt || banner.title}
             width={banner.width || undefined}
             height={banner.height || undefined}
-            loading="lazy"
             className="h-auto max-h-[280px] max-w-full object-contain"
           />
         </a>

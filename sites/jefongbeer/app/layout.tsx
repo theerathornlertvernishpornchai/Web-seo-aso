@@ -20,6 +20,7 @@ const noto = Noto_Sans_Thai({
   subsets: ["thai", "latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  preload: false,
   variable: "--fbv2-font-thai",
 });
 
@@ -27,6 +28,7 @@ const manrope = Manrope({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  preload: false,
   variable: "--fbv2-font-en",
 });
 
@@ -34,6 +36,7 @@ const jamjuree = Bai_Jamjuree({
   subsets: ["thai", "latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
+  preload: false,
   variable: "--font-display",
 });
 
