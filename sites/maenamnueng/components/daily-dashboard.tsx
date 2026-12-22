@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { DeferredImage } from "@/components/deferred-image";
 import { io } from "next/cache";
 import { nextHolyDay } from "@/lib/calendar";
 import {
@@ -19,12 +19,11 @@ export async function DailyDashboard() {
     <section className="v3-daily" aria-label="มงคลประจำวัน">
       <Link href="/auspicious-colors" className="v3-daily-card is-color">
         <span className="v3-daily-visual">
-          <Image
+          <DeferredImage
             src={cardArt.colors.src}
             alt={cardArt.colors.alt}
-            fill
-            sizes="(min-width: 768px) 140px, 34vw"
             className="v3-daily-img"
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
           />
           <span className="v3-color-disc" style={{ background: color.hex }} aria-hidden />
         </span>
@@ -42,12 +41,11 @@ export async function DailyDashboard() {
 
       <Link href="/auspicious-calendar" className="v3-daily-card is-moon">
         <span className="v3-daily-visual">
-          <Image
+          <DeferredImage
             src={cardArt.calendar.src}
             alt={cardArt.calendar.alt}
-            fill
-            sizes="(min-width: 768px) 140px, 50vw"
             className="v3-daily-img"
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
           />
         </span>
         <span className="v3-daily-info">
@@ -62,12 +60,11 @@ export async function DailyDashboard() {
 
       <Link href="/horoscope" className="v3-daily-card is-thought">
         <span className="v3-daily-visual">
-          <Image
+          <DeferredImage
             src={cardArt.reflection.src}
             alt={cardArt.reflection.alt}
-            fill
-            sizes="(min-width: 768px) 140px, 50vw"
             className="v3-daily-img is-reflection"
+            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "25% center" }}
           />
         </span>
         <span className="v3-daily-info">

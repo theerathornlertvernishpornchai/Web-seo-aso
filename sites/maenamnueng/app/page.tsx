@@ -13,6 +13,7 @@ import {
 } from "@/components/icons";
 import { NewsCard } from "@/components/news-card";
 import { WallpaperSlider } from "@/components/wallpaper-slider";
+import { DeferredImage } from "@/components/deferred-image";
 import { AdSlot, Container } from "@/components/ui";
 import { aiArt } from "@/lib/ai-art";
 import { dreams } from "@/lib/dreams";
@@ -188,14 +189,18 @@ function HomeTools() {
             <li key={item.href}>
               <Link href={item.href} className="v3-tool">
                 <span className="v3-tool-art">
-                  <Image
+                  <DeferredImage
                     src={item.image.src}
                     alt={item.image.alt}
-                    fill
-                    sizes="(min-width: 1024px) 260px, (min-width: 640px) 45vw, 46vw"
                     className="v3-tool-img"
-                    loading="lazy"
-                    style={"imagePosition" in item ? { objectPosition: item.imagePosition } : undefined}
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      ...("imagePosition" in item ? { objectPosition: item.imagePosition } : {}),
+                    }}
                   />
                 </span>
                 <span className="v3-tool-body">
